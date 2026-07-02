@@ -1,0 +1,7 @@
+Flask==3.0.3
+Flask-WTF==1.2.1
+WTForms==3.1.2
+firebase-admin==6.6.0
+pyrebase4==4.7.1
+gunicorn==23.0.0
+python-dotenv==1.0.1

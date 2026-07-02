@@ -1,0 +1,42 @@
+# ============================================================
+# Git Ignore — EHR Management System
+# ============================================================
+
+# --- SECRET FILES (NEVER commit these) ---
+.env
+firebase_key.json
+fbconfig.json
+firebase-debug.log
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+venv/
+.venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# --- IDE / Editor ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- OS Files ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Logs ---
+*.log
+logs/
+
+# --- Fix / Utility Scripts (optional - remove if you want to track these) ---
+fix_*.py
+inject_header.py
+refactor.py

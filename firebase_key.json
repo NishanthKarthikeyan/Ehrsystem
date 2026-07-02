@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "ehrsystem2025",
+  "private_key_id": "6b3b23b8bde918a5ac1d5121de7f5efbda876012",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC4O1kKnTkyRF14\nwLGxnaLNAAB+lE+ghTNz1dv/Bu4LJPPqXhopMfwLkfMOADDduT0lic7rGjocQlRj\noWorkPjopBxCz5YtjWwLJHLNwOG48Gob0VcRDn96sg54uAGvWT+SX5edGJqO8Mn5\naaDIRKt5kTsYoYBXryrBkBHZMzBT5AgKoXReN3V1P7P08YvWZWdnxMjH/kQBlsx3\nY+whIB+svbQm+JLTofR6ky5cb7bU4VUyNnVxj3OwtFHULwBbMdTMEhvf8gsQu8Hg\n09z+u66OxmgxWUvAW327ykF0+THxd2HTmuuLF7CrLl6DroDxzDlV3AtYD1GEQqVi\nM/mYLLydAgMBAAECggEAGDH7JLC3VUmzOOudqqT4P5ITfow91OgJdNoOVXT0iFQn\nEI2hQ+3Dm0VktV8DC+uLA0YQ/cFpBlMTwC3vwp78gZkj+QZIQ91B5ki4JxuAyYgR\nd2vL0nqj9VozGlmYJw5Ckhep0sDrc4BeFjpwGj0ihAm1yCtVrq5boCYqoereGvYr\npmg6WX0VCAGZw2s3oCenVzH/HOUCNqxjvfphQOt+95sSvhsyhoWoUdeBDhC7UNQk\noUoKOOqoIB2zeCAPig+9LjXalv6cg3z3TS5otHuh4haa1m4FW4C0I3V0wPLMTa6v\nKm8RMGTdJWzlHn1+4CIJQ9mLmZHOpVgpTnpMcTpzxQKBgQDdZuHxb5RDJe8MNSSB\nE4xZJKKC5lORe7qx8CL+8x3686mn1onJz0De3R/WhS4lVc27cHq4lS6FtR2j9r48\nIPyB0lEwjGCJgsjY+kTK7F6Jf3R2zxJzqFkY/PR0+PqULD6JQx8AcmUKQL5wrwTW\nJMrCA6+5bA123Z/4v8PvwLMG3wKBgQDVBXzscJpCEjQja8biRP72rit0V/tT+oZI\nM/gMde9ZXY6jrBLM5F69SuN6alAhle96ixM6JAEBplmCeYwFc13Tw+rVWcdbH462\nCQo2ATjCBe+7owguc9rJRdJudDcXWLB6Tfikl19plQ7cVIpWMT44PS4XWqPUT6Ro\n63+vjilYAwKBgFLsT7+/zMYBlTD7TnrRuYVBxWRFpBMfRmOSz2ix4g616FsmbWEa\nsO9H3r7YDtqI8o87p5sutMf7d+iLZ+DZcfmlricCzL10MImj4tQmB5p0FEjTcdPD\nv+suAtk0z5VjpOCANUJTlihq62kFBEi4awCTpONL5xcYFuxx1o8bm3H9AoGAfIar\nw3ADzRHlJruvVMBup3ejcWypQCtYakbu/yHGHGCjrKw/hUUO2Os5VWtmkmuaxfEc\n+UTozbUX6DzzjJAnTk7eLYBBGNS20VUxgeZu7oUX4oFom/cf8778R5NqTRyMdcK0\n0kqm/Qqk2EoXYFGDBM9G7WIQGWHBQ5A/YTnik08CgYEAux1cMIh3rAy9hT17gFMt\n8Zf8j9GjMOvuFjGVSN02f1ozzw0OcFoUOkUswaxbTdzt89XeJ6r+knYLXYFPoVQW\nUFJ2HetM05VhFSH+F3jeEjpd+NVFcgiuh134mSpTWAcxQEyzPveiCnRJCX3sfhiN\n2oy/WLEQKLocj8+AXN4J9yI=\n-----END PRIVATE KEY-----\n",
+  "client_email": "firebase-adminsdk-fbsvc@ehrsystem2025.iam.gserviceaccount.com",
+  "client_id": "111025680887763343171",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-fbsvc%40ehrsystem2025.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}
