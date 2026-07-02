@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Patient Login - EHR Management System</title>
+    <meta name="description" content="Log in to your Tamil Nadu EHR portal to access your health records." />
+
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <!-- Global CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+    <style>
+        body { background: #0f172a; }
+        main.container { margin: 0; padding: 0; max-width: 100%; animation: none; }
+
+        .login-page {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: calc(100vh - 75px);
+        }
+
+        /* Left Panel */
+        .login-hero {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+        .login-hero::before {
+            content: '';
+            position: absolute;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            top: -100px; right: -100px;
+            border-radius: 50%;
+        }
+        .login-hero::after {
+            content: '';
+            position: absolute;
+            width: 250px; height: 250px;
+            background: radial-gradient(circle, rgba(245,158,11,0.25) 0%, transparent 70%);
+            bottom: 50px; left: 30px;
+            border-radius: 50%;
+        }
+        .login-hero-content { position: relative; z-index: 1; }
+        .login-hero h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+        .login-hero h2 span {
+            background: linear-gradient(90deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .login-hero p {
+            color: rgba(255,255,255,0.75);
+            font-size: 1.05rem;
+            margin-bottom: 40px;
+            max-width: 380px;
+            line-height: 1.7;
+        }
+        .trust-badges {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .trust-badge {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 14px 20px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        .trust-badge:hover { background: rgba(255,255,255,0.12); transform: translateX(5px); }
+        .trust-badge i { font-size: 1.4rem; color: var(--accent-color); width: 28px; text-align:center; }
+        .trust-badge span { color: rgba(255,255,255,0.9); font-size: 0.95rem; font-weight: 500; }
+
+        /* Right Panel */
+        .login-form-panel {
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 50px;
+        }
+        .login-card {
+            background: white;
+            padding: 50px 45px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 420px;
+            border: 1px solid #e2e8f0;
+        }
+        .login-card .card-header { text-align: center; margin-bottom: 35px; }
+        .login-card .card-icon {
+            width: 70px; height: 70px;
+            background: linear-gradient(135deg, var(--secondary-color), var(--secondary-light));
+            border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; color: white;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 20px rgba(37,99,235,0.35);
+        }
+        .login-card h3 {
+            font-size: 1.7rem;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+        .login-card .card-subtitle {
+            color: #64748b;
+            font-size: 0.95rem;
+        }
+        .form-group { margin-bottom: 22px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #334155;
+            font-size: 0.9rem;
+        }
+        .input-wrapper {
+            position: relative;
+        }
+        .input-wrapper i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+        .input-wrapper input {
+            width: 100%;
+            padding: 14px 14px 14px 42px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+            color: #334155;
+        }
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(37,99,235,0.1);
+        }
+        .input-wrapper input::placeholder { color: #cbd5e1; }
+
+        .toggle-pw {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none; border: none;
+            color: #94a3b8; cursor: pointer; font-size: 0.9rem;
+            padding: 0; transition: color 0.2s;
+        }
+        .toggle-pw:hover { color: var(--secondary-color); }
+
+        .form-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .form-meta label { display:flex; align-items:center; gap:8px; font-size:0.9rem; color:#64748b; cursor:pointer; font-weight:400; }
+        .form-meta a { font-size:0.9rem; color:var(--secondary-color); text-decoration:none; font-weight:500; }
+        .form-meta a:hover { text-decoration:underline; }
+
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--secondary-color), var(--secondary-light));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(37,99,235,0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37,99,235,0.45);
+        }
+
+        .divider {
+            display: flex; align-items: center; gap: 15px;
+            margin: 25px 0;
+            color: #94a3b8; font-size: 0.85rem;
+        }
+        .divider::before, .divider::after {
+            content: ''; flex: 1;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .register-link {
+            text-align: center;
+            color: #64748b;
+            font-size: 0.95rem;
+        }
+        .register-link a {
+            color: var(--secondary-color);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .register-link a:hover { text-decoration: underline; }
+
+        .flash-message {
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .flash-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .flash-danger  { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .flash-warning { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+
+        @media (max-width: 768px) {
+            .login-page { grid-template-columns: 1fr; }
+            .login-hero { display: none; }
+            .login-form-panel { padding: 30px 20px; }
+            .login-card { padding: 35px 25px; }
+        }
+    </style>
+</head>
+<body>
+    {% include '_header.html' %}
+
+
+    <main>
+        <div class="login-page">
+            <!-- Left Hero Panel -->
+            <div class="login-hero">
+                <div class="login-hero-content">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:30px;">
+                        <img src="{{ url_for('static', filename='img/tn_logo.svg') }}" alt="Logo" style="height:50px;filter:brightness(5);" />
+                        <span style="color:rgba(255,255,255,0.7); font-size:0.85rem; font-weight:500; text-transform:uppercase; letter-spacing:1px;">Govt. of Tamil Nadu</span>
+                    </div>
+                    <h2>Your Health Records, <span>Always With You</span></h2>
+                    <p>Log in to securely access your prescriptions, lab reports, appointment history, and more — all in one place.</p>
+                    <div class="trust-badges">
+                        <div class="trust-badge">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>End-to-end encrypted & secure</span>
+                        </div>
+                        <div class="trust-badge">
+                            <i class="fas fa-bolt"></i>
+                            <span>Instant access to all records</span>
+                        </div>
+                        <div class="trust-badge">
+                            <i class="fas fa-hospital"></i>
+                            <span>Connected to 250+ hospitals</span>
+                        </div>
+                        <div class="trust-badge">
+                            <i class="fas fa-headset"></i>
+                            <span>24/7 citizen support helpline</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Form Panel -->
+            <div class="login-form-panel">
+                <div class="login-card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h3>Patient Login</h3>
+                        <p class="card-subtitle">Access your Electronic Health Record</p>
+                    </div>
+
+                    <!-- Flash Messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="flash-message flash-{{ category }}">
+                                    <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <form id="login-form" method="POST" action="{{ url_for('patient_login') }}">
+                        {{ form.hidden_tag() }}
+
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-envelope"></i>
+                                {{ form.email(id="email", placeholder="your@email.com", class="") }}
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-lock"></i>
+                                {{ form.password(id="password", placeholder="Your password", class="") }}
+                                <button type="button" class="toggle-pw" onclick="togglePassword()" id="toggle-icon" title="Show/Hide password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-meta">
+                            <label>
+                                <input type="checkbox" name="remember" style="width:16px;height:16px;accent-color:var(--secondary-color);"/>
+                                Remember me
+                            </label>
+                            <a href="#">Forgot Password?</a>
+                        </div>
+
+                        <button type="submit" class="btn-login">
+                            <i class="fas fa-sign-in-alt"></i> Login to Dashboard
+                        </button>
+                    </form>
+
+                    <div class="divider">or</div>
+
+                    <div class="register-link">
+                        Don't have an account? 
+                        <a href="{{ url_for('patient_register') }}">Register here</a>
+                    </div>
+
+                    <div style="text-align:center; margin-top:20px;">
+                        <a href="{{ url_for('doctor_login') }}" style="color:#94a3b8; font-size:0.85rem; text-decoration:none;">
+                            <i class="fas fa-user-md" style="margin-right:5px;"></i>Are you a Doctor? Login here
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuToggle = document.querySelector('.mobile-menu-toggle');
+            const headerRight = document.querySelector('.header-right');
+            if (menuToggle && headerRight) {
+                menuToggle.addEventListener('click', () => {
+                    headerRight.classList.toggle('is-open');
+                    const icon = menuToggle.querySelector('i');
+                    icon.classList.toggle('fa-bars');
+                    icon.classList.toggle('fa-times');
+                });
+            }
+        });
+
+        function togglePassword() {
+            const pwInput = document.getElementById('password');
+            const icon = document.querySelector('#toggle-icon i');
+            if (pwInput.type === 'password') {
+                pwInput.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                pwInput.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+    </script>
+    {% include 'global_features.html' %}
+</body>
+</html>

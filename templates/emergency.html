@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Emergency - EHR Management System</title>
+    
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+    {% include '_header.html' %}
+
+
+    <!-- Page Header Banner - Emergency Red Theme -->
+    <div class="page-header-card" style="background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 50%, #dc2626 100%);">
+        <div class="page-header-inner">
+            <div class="page-header-icon" style="animation: pulse-glow 1.5s infinite;">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="page-header-text">
+                <div class="page-header-breadcrumb">
+                    <a href="{{ url_for('home') }}">Home</a>
+                    <i class="fas fa-chevron-right"></i>
+                    <span>Emergency</span>
+                </div>
+                <h1>Emergency <span style="-webkit-text-fill-color:white; background:none; color:white;">Helplines</span></h1>
+                <p>In a medical emergency, call immediately. These numbers are available 24/7 — free of charge for all Tamil Nadu citizens.</p>
+                <div class="page-header-badge" style="background:rgba(255,255,255,0.15); border-color:rgba(255,100,100,0.4);">
+                    <i class="fas fa-phone-alt"></i> All numbers are FREE & available 24/7
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Content Starts Here -->
+    <main class="container">
+        
+        <!-- Paramedic Quick Access Portal -->
+        <section class="paramedic-portal" style="margin-bottom: 50px;">
+            <div style="background: linear-gradient(135deg, rgba(30,41,59,0.9), rgba(15,23,42,0.95)); border: 2px solid var(--danger-color); border-radius: 20px; padding: 40px; box-shadow: 0 15px 35px rgba(220,38,38,0.2); position: relative; overflow: hidden;">
+                <!-- Pulsing bg effect -->
+                <div style="position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(220,38,38,0.1) 0%, transparent 60%); animation: pulse-glow 3s infinite; pointer-events: none;"></div>
+                
+                <div style="position: relative; z-index: 1;">
+                    <h2 style="color: white; font-family: 'Outfit'; font-size: 2rem; margin-bottom: 10px; display: flex; align-items: center; gap: 15px;">
+                        <i class="fas fa-qrcode" style="color: var(--danger-color); background: rgba(220,38,38,0.2); padding: 12px; border-radius: 12px;"></i>
+                        Paramedic Quick Access Scanner
+                    </h2>
+                    <p style="color: #94a3b8; margin-bottom: 25px; font-size: 1.05rem;">Scan patient's Smart Health Card or enter EHR ID manually to instantly retrieve life-saving vitals.</p>
+                    
+                    <div style="display: flex; gap: 15px; max-width: 600px;">
+                        <div style="position: relative; flex-grow: 1;">
+                            <i class="fas fa-id-card" style="position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 1.2rem;"></i>
+                            <input type="text" id="ehrInput" placeholder="Scan QR or Enter EHR ID..." style="width: 100%; padding: 18px 20px 18px 55px; border-radius: 12px; border: 2px solid #334155; background: rgba(15,23,42,0.8); color: white; font-family: 'Poppins'; font-size: 1.1rem; outline: none; transition: 0.3s;" onfocus="this.style.borderColor='var(--danger-color)'" onblur="this.style.borderColor='#334155'">
+                        </div>
+                        <button onclick="fetchCriticalData()" style="padding: 0 30px; border-radius: 12px; border: none; background: var(--danger-color); color: white; font-weight: 700; font-family: 'Outfit'; font-size: 1.1rem; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 10px; box-shadow: 0 5px 15px rgba(220,38,38,0.3);" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                            <i class="fas fa-search-plus"></i> Fetch
+                        </button>
+                    </div>
+                    
+                    <div id="scanError" style="color: #f87171; margin-top: 15px; display: none; font-weight: 500;"><i class="fas fa-times-circle"></i> Invalid ID or Patient Not Found.</div>
+                </div>
+                
+                <!-- The Red Critical Vitals Card (Hidden initially) -->
+                <div id="criticalDataCard" style="display: none; margin-top: 30px; position: relative; z-index: 1; animation: slideDown 0.5s ease-out forwards;">
+                    <div style="background: rgba(220,38,38,0.1); border: 2px dashed var(--danger-color); border-radius: 16px; padding: 30px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(220,38,38,0.3); padding-bottom: 15px; margin-bottom: 25px;">
+                            <h3 style="color: white; margin: 0; font-size: 1.8rem; font-family: 'Outfit';"><i class="fas fa-user-injured" style="color: var(--danger-color);"></i> <span id="vitalsName">John Doe</span></h3>
+                            <div style="background: var(--danger-color); color: white; padding: 5px 15px; border-radius: 50px; font-weight: 700; font-size: 0.9rem; letter-spacing: 1px;">CRITICAL VITALS</div>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                            <div style="background: rgba(15,23,42,0.6); padding: 20px; border-radius: 12px; border-left: 4px solid var(--danger-color);">
+                                <div style="color: #94a3b8; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px;">Blood Type</div>
+                                <div id="vitalsBlood" style="color: white; font-size: 2.2rem; font-weight: 800; font-family: 'Outfit';">O+</div>
+                            </div>
+                            <div style="background: rgba(15,23,42,0.6); padding: 20px; border-radius: 12px; border-left: 4px solid #f59e0b;">
+                                <div style="color: #94a3b8; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px;">Severe Allergies</div>
+                                <div id="vitalsAllergies" style="color: #f59e0b; font-size: 1.3rem; font-weight: 700;">Penicillin, Peanuts</div>
+                            </div>
+                            <div style="background: rgba(15,23,42,0.6); padding: 20px; border-radius: 12px; border-left: 4px solid #3b82f6;">
+                                <div style="color: #94a3b8; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px;">Emergency Contact</div>
+                                <div id="vitalsContact" style="color: white; font-size: 1.1rem; font-weight: 500;">+91 9876543210 (Spouse)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <style>
+                @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+            </style>
+            
+            <script>
+                async function fetchCriticalData() {
+                    const ehrId = document.getElementById('ehrInput').value.trim();
+                    const errBox = document.getElementById('scanError');
+                    const card = document.getElementById('criticalDataCard');
+                    
+                    if(!ehrId) {
+                        errBox.style.display = 'block';
+                        errBox.innerText = 'Please enter an EHR ID.';
+                        card.style.display = 'none';
+                        return;
+                    }
+                    
+                    try {
+                        const response = await fetch(`/api/emergency_fetch/${ehrId}`);
+                        const result = await response.json();
+                        
+                        if(result.success) {
+                            errBox.style.display = 'none';
+                            document.getElementById('vitalsName').innerText = result.data.name;
+                            document.getElementById('vitalsBlood').innerText = result.data.blood_type;
+                            document.getElementById('vitalsAllergies').innerText = result.data.allergies;
+                            document.getElementById('vitalsContact').innerText = result.data.emergency_contact;
+                            
+                            card.style.display = 'block';
+                        } else {
+                            errBox.style.display = 'block';
+                            errBox.innerText = result.message || 'Patient not found.';
+                            card.style.display = 'none';
+                        }
+                    } catch(e) {
+                        errBox.style.display = 'block';
+                        errBox.innerText = 'Network error. Could not fetch data.';
+                        card.style.display = 'none';
+                    }
+                }
+            </script>
+        </section>
+
+        <section class="emergency-page-section">
+            <h1 class="section-title" style="color: var(--danger-color);"><i class="fas fa-exclamation-triangle"></i> Emergency Helplines</h1>
+            <p class="section-subtitle">In case of a medical emergency, please call these numbers immediately. For technical support, please visit our <a href="{{ url_for('support_page') }}">Support Page</a>.</p>
+            
+            <div class="emergency-grid">
+                <div class="emergency-card">
+                    <div class="icon"><i class="fas fa-ambulance"></i></div>
+                    <h3>Medical Emergency</h3>
+                    <div class="number">108</div>
+                    <div class="description">Free Ambulance Service</div>
+                </div>
+
+                <div class="emergency-card">
+                    <div class="icon"><i class="fas fa-female"></i></div>
+                    <h3>Women & Children</h3>
+                    <div class="number">102</div>
+                    <div class="description">Ambulance for Pregnant Women & Sick Children</div>
+                </div>
+            </div>
+            
+            <h2 class="section-title" style="font-size: 1.8rem; margin-top: 50px;">Other Important Helplines</h2>
+            
+            <div class="emergency-grid">
+                 <div class="emergency-card secondary">
+                    <div class="icon"><i class="fas fa-shield-alt"></i></div>
+                    <h3>Police</h3>
+                    <div class="number">100</div>
+                    <div class="description">For police assistance</div>
+                </div>
+                
+                 <div class="emergency-card secondary">
+                    <div class="icon"><i class="fas fa-fire-extinguisher"></i></div>
+                    <h3>Fire & Rescue</h3>
+                    <div class="number">101</div>
+                    <div class="description">For fire emergencies</div>
+                </div>
+                
+                 <div class="emergency-card secondary">
+                    <div class="icon"><i class="fas fa-female"></i></div>
+                    <h3>Women's Helpline</h3>
+                    <div class="number">1091</div>
+                    <div class="description">For women in distress</div>
+                </div>
+                
+                <!-- NEW CARD ADDED HERE -->
+                 <div class="emergency-card info">
+                    <div class="icon"><i class="fas fa-phone-volume"></i></div>
+                    <h3>Health Helpline</h3>
+                    <div class="number">104</div>
+                    <div class="description">For health advice, information, and poison control.</div>
+                </div>
+            </div>
+            
+            <h2 class="section-title" style="font-size: 1.8rem; margin-top: 50px;">Nearby Hospitals & Bed Availability</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr; gap: 30px; margin-bottom: 50px;">
+                <!-- Live Bed Availability Table -->
+                <div style="background: white; border-radius: var(--border-radius); box-shadow: var(--card-shadow); padding: 25px; overflow-x: auto;">
+                    <h3 style="color: var(--primary-color); margin-bottom: 15px;"><i class="fas fa-bed"></i> Live Bed Status (Mock Data)</h3>
+                    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                        <thead>
+                            <tr style="background: var(--bg-color-dark); color: var(--primary-color);">
+                                <th style="padding: 12px; border-bottom: 2px solid var(--border-color);">Hospital Name</th>
+                                <th style="padding: 12px; border-bottom: 2px solid var(--border-color);">ICU Beds</th>
+                                <th style="padding: 12px; border-bottom: 2px solid var(--border-color);">General Beds</th>
+                                <th style="padding: 12px; border-bottom: 2px solid var(--border-color);">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding: 12px; border-bottom: 1px solid var(--border-color);">Rajiv Gandhi Govt General Hospital</td>
+                                <td style="padding: 12px; border-bottom: 1px solid var(--border-color); color: var(--danger-color); font-weight: bold;">2 / 50</td>
+                                <td style="padding: 12px; border-bottom: 1px solid var(--border-color); color: var(--success-color); font-weight: bold;">45 / 200</td>
+                                <td style="padding: 12px; border-bottom: 1px solid var(--border-color);"><span style="background: #ffc107; color: #856404; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">Filling Fast</span></td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 12px; border-bottom: 1px solid var(--border-color);">KMC Hospital, Kilpauk</td>
+                                <td style="padding: 12px; border-bottom: 1px solid var(--border-color); color: var(--success-color); font-weight: bold;">12 / 30</td>
+                                <td style="padding: 12px; border-bottom: 1px solid var(--border-color); color: var(--success-color); font-weight: bold;">80 / 150</td>
+                                <td style="padding: 12px; border-bottom: 1px solid var(--border-color);"><span style="background: #d4edda; color: #155724; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">Available</span></td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 12px; border-bottom: 1px solid var(--border-color);">Stanley Medical College Hospital</td>
+                                <td style="padding: 12px; border-bottom: 1px solid var(--border-color); color: var(--danger-color); font-weight: bold;">0 / 40</td>
+                                <td style="padding: 12px; border-bottom: 1px solid var(--border-color); color: var(--warning-color); font-weight: bold;">15 / 180</td>
+                                <td style="padding: 12px; border-bottom: 1px solid var(--border-color);"><span style="background: #f8d7da; color: #721c24; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">ICU Full</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Google Maps Embed -->
+                <div style="background: white; border-radius: var(--border-radius); box-shadow: var(--card-shadow); overflow: hidden; height: 400px;">
+                    <iframe 
+                        width="100%" 
+                        height="100%" 
+                        frameborder="0" 
+                        scrolling="no" 
+                        marginheight="0" 
+                        marginwidth="0" 
+                        src="https://maps.google.com/maps?q=government+hospital+chennai&t=&z=12&ie=UTF8&iwloc=&output=embed">
+                    </iframe>
+                </div>
+            </div>
+            
+            <div class="what-to-do-card">
+                <h3>What to do in an Emergency</h3>
+                <ul>
+                    <li><i class="fas fa-check-circle"></i> <strong>Stay Calm:</strong> Take a deep breath. A calm mind makes better decisions.</li>
+                    <li><i class="fas fa-check-circle"></i> <strong>Call for Help:</strong> Call 108 or the appropriate emergency number.</li>
+                    <li><i class="fas fa-check-circle"></i> <strong>Give Clear Information:</strong>
+                        <ul>
+                            <li>- State your exact location.</li>
+                            <li>- Describe the emergency clearly.</li>
+                            <li>- Mention the number of people injured.</li>
+                            <li>- Do not hang up until the operator tells you to.</li>
+                        </ul>
+                    </li>
+                    <li><i class="fas fa-check-circle"></i> <strong>Provide First Aid:</strong> If you are trained, provide basic first aid. Do not move the person if a neck or spine injury is suspected.</li>
+                </ul>
+            </div>
+            
+            <!-- NEW SECTION ADDED HERE -->
+            <div class="what-to-do-card">
+                <h3>Basic First Aid Tips</h3>
+                <ul>
+                    <li>
+                        <i class="fas fa-band-aid" style="color: var(--danger-color);"></i>
+                        <div>
+                            <strong>For Severe Bleeding:</strong>
+                            <ul>
+                                <li>Apply firm, direct pressure on the wound with a clean cloth or bandage.</li>
+                                <li>Elevate the injured limb above the heart if possible.</li>
+                                <li>Do not remove the cloth if blood soaks through; add more layers on top.</li>
+                            </ul>
+                        </div>
+                    </li>
+                    <li>
+                        <i class="fas fa-fire" style="color: var(--accent-color);"></i>
+                        <div>
+                            <strong>For Burns (Minor):</strong>
+                            <ul>
+                                <li>Run cool (not cold) water over the burn for 10-15 minutes.</li>
+                                <li>Cover loosely with a sterile, non-stick bandage.</li>
+                                <li>Do not apply ice, butter, or ointments, as they can cause more damage.</li>
+                            </ul>
+                        </div>
+                    </li>
+                    <li>
+                        <i class="fas fa-dizzy" style="color: var(--secondary-color);"></i>
+                        <div>
+                            <strong>If Someone Faints:</strong>
+                            <ul>
+                                <li>Lay the person flat on their back.</li>
+                                <li>Elevate their legs slightly (about 12 inches) to help restore blood flow to the brain.</li>
+                                <li>If they do not regain consciousness within a minute, call 108.</li>
+                            </ul>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+        </section>
+
+    </main>
+    <!-- Page Content Ends Here -->
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-about">
+                <div class="footer-logo">
+                    <img src="{{ url_for('static', filename='img/tn_logo.svg') }}" alt="Tamil Nadu Government Logo" />
+                    <h3>Government of Tamil Nadu</h3>
+                </div>
+                <p>Providing accessible and secure healthcare solutions for all citizens through innovative technology.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('home') }}">Home</a></li>
+                    <li><a href="{{ url_for('about') }}">About </a></li>
+                    <li><a href="{{ url_for('patient_register') }}">Patient Registration</a></li>
+                    <li><a href="{{ url_for('doctor_login') }}">Doctor Login</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="{{ url_for('support_page') }}#faq">FAQs</a></li>
+                    <li><a href="{{ url_for('support_page') }}">Help Center</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Contact</h4>
+                <ul>
+                    <li><i class="fas fa-phone"></i> +91 9876543210</li>
+                    <li><i class="fas fa-envelope"></i> ehrsystem2k25@gmail.com</li>
+                    <li><i class="fas fa-map-marker-alt"></i> Health Department, Chennai</li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            &copy; 2025 Government of Tamil Nadu. All Rights Reserved.
+        </div>
+    </footer>
+
+    {% include 'global_features.html' %}
+
+    <!-- Embedded JS for mobile menu -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuToggle = document.querySelector('.mobile-menu-toggle');
+            const headerRight = document.querySelector('.header-right');
+
+            if (menuToggle && headerRight) {
+                menuToggle.addEventListener('click', () => {
+                    headerRight.classList.toggle('is-open');
+                    const icon = menuToggle.querySelector('i');
+                    icon.classList.toggle('fa-bars');
+                    icon.classList.toggle('fa-times');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

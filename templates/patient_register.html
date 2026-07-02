@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Patient Registration - EHR Management System</title>
+    <meta name="description" content="Register for Tamil Nadu's official Electronic Health Record portal." />
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+    <style>
+        body { background: #0f172a; }
+        main { margin: 0; padding: 0; }
+
+        .register-page {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            min-height: calc(100vh - 75px);
+        }
+        .register-hero {
+            background: linear-gradient(160deg, #134e4a 0%, #065f46 30%, #0f172a 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+        .register-hero::before {
+            content: '';
+            position: absolute;
+            width: 350px; height: 350px;
+            background: radial-gradient(circle, rgba(16,185,129,0.25) 0%, transparent 70%);
+            top: -80px; right: -80px;
+            border-radius: 50%;
+        }
+        .register-hero::after {
+            content: '';
+            position: absolute;
+            width: 200px; height: 200px;
+            background: radial-gradient(circle, rgba(245,158,11,0.2) 0%, transparent 70%);
+            bottom: 80px; left: 40px;
+            border-radius: 50%;
+        }
+        .register-hero-content { position: relative; z-index: 1; }
+        .register-hero h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.3rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+        .register-hero h2 span {
+            background: linear-gradient(90deg, #34d399, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .register-hero p { color: rgba(255,255,255,0.7); margin-bottom:35px; line-height:1.7; }
+
+        .steps-list { display:flex; flex-direction:column; gap:18px; }
+        .step-item {
+            display:flex; align-items:flex-start; gap:18px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            backdrop-filter: blur(8px);
+            padding: 16px 20px; border-radius: 14px;
+            transition: all 0.3s;
+        }
+        .step-item:hover { background: rgba(255,255,255,0.1); transform: translateX(5px); }
+        .step-num {
+            width:36px; height:36px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 50%;
+            display:flex; align-items:center; justify-content:center;
+            font-weight:700; color:white; font-size:0.9rem; flex-shrink:0;
+        }
+        .step-text strong { display:block; color:white; font-size:0.95rem; margin-bottom:3px; }
+        .step-text span { color:rgba(255,255,255,0.6); font-size:0.85rem; }
+
+        .register-form-panel {
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 50px 50px;
+            overflow-y: auto;
+        }
+        .register-card {
+            background: white;
+            padding: 45px 40px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 480px;
+            border: 1px solid #e2e8f0;
+        }
+        .register-card .card-header { text-align: center; margin-bottom: 30px; }
+        .card-icon {
+            width: 70px; height: 70px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; color: white;
+            margin: 0 auto 18px;
+            box-shadow: 0 8px 20px rgba(16,185,129,0.35);
+        }
+        .register-card h3 { font-size: 1.6rem; color: #0f172a; margin-bottom: 6px; }
+        .card-subtitle { color: #64748b; font-size: 0.9rem; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display:block; margin-bottom:7px; font-weight:600; color:#334155; font-size:0.88rem; }
+        .input-wrapper { position: relative; }
+        .input-wrapper i {
+            position: absolute; left:14px; top:50%; transform: translateY(-50%);
+            color: #94a3b8; font-size: 0.9rem; pointer-events: none;
+        }
+        .input-wrapper input {
+            width: 100%; padding: 13px 13px 13px 40px;
+            border: 2px solid #e2e8f0; border-radius: 10px;
+            font-family: 'Poppins', sans-serif; font-size: 0.93rem;
+            transition: all 0.3s ease; background: #f8fafc; color: #334155;
+        }
+        .input-wrapper input:focus {
+            outline:none; border-color: #10b981; background: white;
+            box-shadow: 0 0 0 4px rgba(16,185,129,0.12);
+        }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .form-error { color: #ef4444; font-size: 0.8rem; margin-top: 5px; }
+
+        .progress-bar-wrap {
+            height: 6px; background: #e2e8f0; border-radius: 3px;
+            margin: 5px 0 20px; overflow:hidden;
+        }
+        .progress-bar-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, #10b981, #34d399);
+            border-radius: 3px; transition: width 0.5s ease;
+        }
+        .pw-strength { font-size: 0.8rem; color: #64748b; margin-top: 5px; }
+
+        .btn-register {
+            width: 100%; padding: 15px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white; border: none; border-radius: 10px;
+            font-size: 1rem; font-weight: 600; cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(16,185,129,0.35);
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn-register:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(16,185,129,0.45); }
+
+        .flash-message {
+            padding: 14px 18px; border-radius: 10px; margin-bottom: 20px;
+            font-size: 0.9rem; display: flex; align-items: flex-start; gap: 10px;
+        }
+        .flash-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .flash-danger  { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .flash-warning { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+        .flash-info    { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+
+        @media (max-width: 900px) {
+            .register-page { grid-template-columns: 1fr; }
+            .register-hero { display: none; }
+            .register-form-panel { padding: 30px 20px; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    {% include '_header.html' %}
+
+
+    <main>
+        <div class="register-page">
+            <!-- Left Hero -->
+            <div class="register-hero">
+                <div class="register-hero-content">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:25px;">
+                        <img src="{{ url_for('static', filename='img/tn_logo.svg') }}" alt="" style="height:45px;filter:brightness(5);" />
+                        <span style="color:rgba(255,255,255,0.6);font-size:0.8rem;text-transform:uppercase;letter-spacing:1px;">Govt. of Tamil Nadu</span>
+                    </div>
+                    <h2>Join <span>50,000+</span> citizens<br>managing their health</h2>
+                    <p>Create your free account in minutes and get lifetime access to all your health records in one secure place.</p>
+                    <div class="steps-list">
+                        <div class="step-item">
+                            <div class="step-num">1</div>
+                            <div class="step-text">
+                                <strong>Fill in your details</strong>
+                                <span>Name, Aadhaar number and email</span>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-num">2</div>
+                            <div class="step-text">
+                                <strong>Set a secure password</strong>
+                                <span>Minimum 8 characters recommended</span>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-num">3</div>
+                            <div class="step-text">
+                                <strong>Access your dashboard</strong>
+                                <span>Instantly view & manage records</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Form -->
+            <div class="register-form-panel">
+                <div class="register-card">
+                    <div class="card-header">
+                        <div class="card-icon"><i class="fas fa-user-plus"></i></div>
+                        <h3>Create Your Account</h3>
+                        <p class="card-subtitle">Free registration for Tamil Nadu citizens</p>
+                    </div>
+
+                    <!-- Flash Messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="flash-message flash-{{ category }}">
+                                    <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <form method="POST" action="{{ url_for('patient_register') }}" id="register-form">
+                        {{ form.hidden_tag() }}
+
+                        <div class="form-group">
+                            <label for="name">Full Name</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-user"></i>
+                                {{ form.name(id="name", placeholder="e.g., Kavin Sivam") }}
+                            </div>
+                            {% for err in form.name.errors %}
+                                <p class="form-error"><i class="fas fa-exclamation-circle"></i> {{ err }}</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="aadhaar">Aadhaar Number</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-id-card"></i>
+                                {{ form.aadhaar(id="aadhaar", placeholder="12-digit Aadhaar number") }}
+                            </div>
+                            {% for err in form.aadhaar.errors %}
+                                <p class="form-error"><i class="fas fa-exclamation-circle"></i> {{ err }}</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-envelope"></i>
+                                {{ form.email(id="email", placeholder="your@email.com") }}
+                            </div>
+                            {% for err in form.email.errors %}
+                                <p class="form-error"><i class="fas fa-exclamation-circle"></i> {{ err }}</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="password">Password</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-lock"></i>
+                                    {{ form.password(id="password", placeholder="Min. 8 characters", oninput="checkStrength(this.value)") }}
+                                </div>
+                                <div class="progress-bar-wrap"><div class="progress-bar-fill" id="pw-bar"></div></div>
+                                <span class="pw-strength" id="pw-strength-label"></span>
+                                {% for err in form.password.errors %}
+                                    <p class="form-error">{{ err }}</p>
+                                {% endfor %}
+                            </div>
+                            <div class="form-group">
+                                <label for="confirm_password">Confirm Password</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-check-circle"></i>
+                                    {{ form.confirm_password(id="confirm_password", placeholder="Re-enter password") }}
+                                </div>
+                                {% for err in form.confirm_password.errors %}
+                                    <p class="form-error">{{ err }}</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-register">
+                            <i class="fas fa-user-plus"></i> Create Account
+                        </button>
+                    </form>
+
+                    <p style="text-align:center; margin-top:25px; color:#64748b; font-size:0.9rem;">
+                        Already registered? 
+                        <a href="{{ url_for('patient_login') }}" style="color:#10b981;font-weight:600;text-decoration:none;">Login here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Mobile menu
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuToggle = document.querySelector('.mobile-menu-toggle');
+            const headerRight = document.querySelector('.header-right');
+            if (menuToggle && headerRight) {
+                menuToggle.addEventListener('click', () => {
+                    headerRight.classList.toggle('is-open');
+                    menuToggle.querySelector('i').classList.toggle('fa-bars');
+                    menuToggle.querySelector('i').classList.toggle('fa-times');
+                });
+            }
+        });
+
+        // Password strength
+        function checkStrength(value) {
+            const bar = document.getElementById('pw-bar');
+            const label = document.getElementById('pw-strength-label');
+            let strength = 0;
+            if (value.length >= 8) strength++;
+            if (/[A-Z]/.test(value)) strength++;
+            if (/[0-9]/.test(value)) strength++;
+            if (/[^A-Za-z0-9]/.test(value)) strength++;
+            const levels = [
+                { pct: '25%', color: '#ef4444', text: 'Weak' },
+                { pct: '50%', color: '#f59e0b', text: 'Fair' },
+                { pct: '75%', color: '#3b82f6', text: 'Good' },
+                { pct: '100%', color: '#10b981', text: 'Strong' },
+            ];
+            const l = levels[strength - 1] || { pct: '0%', color: '#e2e8f0', text: '' };
+            bar.style.width = l.pct;
+            bar.style.background = `linear-gradient(90deg, ${l.color}, ${l.color}aa)`;
+            label.textContent = l.text ? `Password strength: ${l.text}` : '';
+            label.style.color = l.color;
+        }
+    </script>
+    {% include 'global_features.html' %}
+</body>
+</html>

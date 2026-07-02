@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}EHR Management System{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/introjs.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+    {% include '_header.html' %}
+
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="flash-message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-about">
+                <div class="footer-logo">
+                    <img src="{{ url_for('static', filename='img/tn_logo.svg') }}" alt="Tamil Nadu Government Logo" />
+                    <h3>Government of Tamil Nadu</h3>
+                </div>
+                <p>Providing accessible and secure healthcare solutions for all citizens through innovative technology.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('home') }}">Home</a></li>
+                    <li><a href="{{ url_for('about') }}">About </a></li>
+                    <li><a href="{{ url_for('patient_register') }}">Patient Registration</a></li>
+                    <li><a href="{{ url_for('doctor_login') }}">Doctor Registration</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="#">FAQs</a></li>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Contact</h4>
+                <ul>
+                    <li><i class="fas fa-phone"></i> +91 9876543210</li>
+                    <li><i class="fas fa-envelope"></i> ehrsystem2k25@gmail.com</li>
+                    <li><i class="fas fa-map-marker-alt"></i> Health Department, Chennai</li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            &copy; 2025 Government of Tamil Nadu. All Rights Reserved.
+        </div>
+    </footer>
+
+    {% include 'global_features.html' %}
+    
+    <script>
+        // Mobile Menu Toggle
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuToggle = document.querySelector('.mobile-menu-toggle');
+            const headerRight = document.querySelector('.header-right');
+
+            if (menuToggle && headerRight) {
+                menuToggle.addEventListener('click', () => {
+                    headerRight.classList.toggle('is-open');
+                    const icon = menuToggle.querySelector('i');
+                    icon.classList.toggle('fa-bars');
+                    icon.classList.toggle('fa-times');
+                });
+            }
+        });
+    </script>
+    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/intro.min.js"></script>
+    <script>
+        // Initialize AOS animations globally
+        AOS.init({
+            duration: 800,
+            once: true,
+            offset: 100
+        });
+
+        // Intro Tour Logic (Triggered manually or on first visit)
+        function startTour() {
+            introJs().setOptions({
+                showProgress: true,
+                steps: [
+                    { title: "Welcome to EHR!", intro: "Let's take a quick tour of our new premium features." },
+                    { element: document.querySelector('.header-ticker'), intro: "Live announcements and environmental context are displayed here.", position: 'bottom' },
+                    { element: document.querySelector('#quick-action-btn'), intro: "Use this menu to quickly book appointments or view reports.", position: 'left' },
+                    { element: document.querySelector('#a11y-btn'), intro: "Adjust font sizes or enable High Contrast mode for accessibility.", position: 'left' },
+                    { element: document.querySelector('#theme-toggle-btn'), intro: "Click here to toggle our beautiful Dark Mode!", position: 'left' },
+                    { element: document.querySelector('.sos-btn-container'), intro: "In an emergency, click the floating SOS button to quickly call an ambulance.", position: 'left' }
+                ]
+            }).start();
+        }
+    </script>
+</body>
+</html>

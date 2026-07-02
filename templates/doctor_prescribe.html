@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>E-Prescribe - Doctor Dashboard</title>
+    
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <!-- Embedded CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <style>
+        :root {
+            --glass-panel: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --card-radius: 24px;
+        }
+        body.dark-mode {
+            --glass-panel: rgba(30, 41, 59, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+        
+        .prescription-card {
+            background: var(--glass-panel);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--card-radius);
+            padding: 40px;
+            box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.05);
+            max-width: 800px;
+            margin: 40px auto;
+        }
+        
+        .prescription-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px dashed rgba(16, 185, 129, 0.3);
+        }
+        .prescription-header h1 {
+            font-family: 'Outfit';
+            font-size: 2.2rem;
+            color: #10b981;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        .prescription-header p {
+            color: var(--text-color-light);
+            margin-top: 5px;
+        }
+        
+        .form-group { margin-bottom: 25px; }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-heading);
+            font-family: 'Outfit';
+        }
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.5);
+            font-family: 'Poppins';
+            font-size: 1rem;
+            color: var(--text-color);
+            transition: 0.3s;
+        }
+        body.dark-mode .form-input { background: rgba(15, 23, 42, 0.5); color: white; border-color: rgba(255,255,255,0.1); }
+        .form-input:focus { border-color: #10b981; outline: none; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1); }
+        
+        textarea.form-input {
+            resize: vertical;
+            min-height: 120px;
+        }
+        
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            font-family: 'Outfit';
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+            margin-top: 30px;
+        }
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Voice-to-Text Mic Button */
+        .textarea-wrapper { position: relative; }
+        .mic-btn {
+            position: absolute; bottom: 12px; right: 12px;
+            width: 40px; height: 40px; border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white; border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem; transition: 0.3s;
+            box-shadow: 0 4px 12px rgba(16,185,129,0.35);
+        }
+        .mic-btn:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(16,185,129,0.5); }
+        .mic-btn.recording {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            animation: mic-pulse 1s infinite;
+            box-shadow: 0 4px 12px rgba(239,68,68,0.5);
+        }
+        @keyframes mic-pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.15);} }
+
+        /* Drug Interaction Checker */
+        .drug-checker-card {
+            background: linear-gradient(135deg, rgba(245,158,11,0.05), rgba(239,68,68,0.05));
+            border: 1px solid rgba(245,158,11,0.2);
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+        .drug-checker-card h3 {
+            font-family: 'Outfit'; font-size: 1.2rem;
+            color: var(--text-heading); margin-bottom: 5px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .drug-checker-card h3 i { color: #f59e0b; }
+        .drug-input-row {
+            display: flex; gap: 10px; margin-top: 15px;
+        }
+        .drug-input-row input {
+            flex: 1; padding: 12px 15px;
+            border-radius: 10px; border: 1.5px solid var(--border-color);
+            background: rgba(255,255,255,0.5); font-family: 'Poppins'; font-size: 0.9rem;
+            color: var(--text-heading); outline: none; transition: 0.2s;
+        }
+        body.dark-mode .drug-input-row input { background: rgba(15,23,42,0.5); color: white; border-color: rgba(255,255,255,0.1); }
+        .drug-input-row input:focus { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.1); }
+        .btn-check-drug {
+            padding: 12px 20px; border-radius: 10px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white; border: none; font-weight: 700;
+            font-family: 'Outfit'; cursor: pointer; transition: 0.2s;
+            white-space: nowrap;
+        }
+        .btn-check-drug:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(245,158,11,0.35); }
+        #interaction-result {
+            margin-top: 15px; padding: 15px;
+            border-radius: 12px; display: none; font-size: 0.9rem;
+        }
+        .result-safe { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25); color: #065f46; }
+        body.dark-mode .result-safe { color: #6ee7b7; }
+        .result-warn { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); color: #991b1b; }
+        body.dark-mode .result-warn { color: #fca5a5; }
+        .result-loading { background: rgba(14,165,233,0.08); border: 1px solid rgba(14,165,233,0.2); color: #0284c7; }
+        /* QR Success Panel */
+        .qr-success-panel {
+            background: linear-gradient(135deg, rgba(16,185,129,0.05), rgba(5,150,105,0.08));
+            border: 2px solid rgba(16,185,129,0.25);
+            border-radius: 20px;
+            padding: 36px;
+            max-width: 800px;
+            margin: 0 auto 40px;
+            text-align: center;
+            animation: qr-reveal 0.6s cubic-bezier(.4,0,.2,1);
+        }
+        @keyframes qr-reveal {
+            from { opacity:0; transform:translateY(20px) scale(0.97); }
+            to   { opacity:1; transform:translateY(0) scale(1); }
+        }
+        .qr-success-panel h2 {
+            font-family: 'Outfit'; font-size: 1.6rem; color: #10b981;
+            display: flex; align-items: center; justify-content: center;
+            gap: 10px; margin-bottom: 8px;
+        }
+        .qr-success-panel .rx-meta {
+            font-size: 0.88rem; color: var(--text-color-light);
+            margin-bottom: 24px;
+        }
+        .qr-image-wrap {
+            display: inline-block;
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 3px solid rgba(16,185,129,0.2);
+            margin-bottom: 20px;
+        }
+        .qr-image-wrap img { display:block; width:180px; height:180px; border-radius:8px; }
+        .qr-action-row {
+            display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+        }
+        .btn-qr-action {
+            padding: 12px 24px; border-radius: 12px; font-family:'Outfit';
+            font-weight: 700; font-size: 0.95rem; cursor: pointer;
+            border: none; transition: 0.25s; display: flex; align-items: center; gap: 8px;
+        }
+        .btn-qr-download {
+            background: linear-gradient(135deg,#10b981,#059669);
+            color: white;
+            box-shadow: 0 6px 18px rgba(16,185,129,0.35);
+            text-decoration: none;
+        }
+        .btn-qr-download:hover { transform:translateY(-2px); box-shadow:0 10px 25px rgba(16,185,129,0.45); }
+        .btn-qr-new {
+            background: rgba(37,99,235,0.08); color: var(--secondary-color);
+            border: 1.5px solid rgba(37,99,235,0.2);
+        }
+        .btn-qr-new:hover { background: rgba(37,99,235,0.14); }
+    </style>
+</head>
+<body>
+    {% include '_header.html' %}
+
+    <main class="container">
+
+        <div style="font-size: 0.9rem; color: var(--text-color-light); margin-bottom: 15px;">
+            <a href="{{ url_for('doctor_dashboard') }}" style="color:var(--text-color-light); text-decoration:none;"><i class="fas fa-home"></i> / Doctor Dashboard</a> / E-Prescribe
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}" style="max-width: 800px; margin: 0 auto 20px;">
+                  <i class="fas {% if category == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %}"></i> {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- ========== QR CODE SUCCESS PANEL ========== -->
+        {% if qr_data_url %}
+        <div class="qr-success-panel">
+            <h2><i class="fas fa-check-circle"></i> Prescription Issued!</h2>
+            <p class="rx-meta">
+                <strong>Rx ID:</strong> {{ rx_id }}
+                &nbsp;|&nbsp; <strong>Patient:</strong> {{ rx_patient }}
+                &nbsp;|&nbsp; <strong>Diagnosis:</strong> {{ rx_diagnosis }}
+            </p>
+            <div class="qr-image-wrap">
+                <img src="{{ qr_data_url }}" alt="Prescription QR Code" id="qr-success-img">
+            </div>
+            <p style="font-size:0.82rem;color:var(--text-color-light);margin-bottom:20px;">
+                <i class="fas fa-info-circle"></i>
+                Patient or pharmacy can scan this QR to verify the prescription.
+            </p>
+            <div class="qr-action-row">
+                <a href="{{ qr_data_url }}" download="prescription_{{ rx_id }}.png"
+                   class="btn-qr-action btn-qr-download">
+                    <i class="fas fa-download"></i> Download QR
+                </a>
+                <button onclick="openQRModal('{{ qr_data_url }}')"
+                   class="btn-qr-action btn-qr-new" style="background:rgba(139,92,246,0.08);color:#7c3aed;border-color:rgba(139,92,246,0.2);">
+                    <i class="fas fa-expand"></i> View Full Size
+                </button>
+                <button onclick="window.location.href='{{ url_for('doctor_prescribe') }}'"
+                   class="btn-qr-action btn-qr-new">
+                    <i class="fas fa-plus"></i> New Prescription
+                </button>
+                <button onclick="window.location.href='{{ url_for('doctor_dashboard') }}'"
+                   class="btn-qr-action btn-qr-new">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </button>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="prescription-card">
+            <div class="prescription-header">
+                <h1><i class="fas fa-file-prescription"></i> Digital Prescription</h1>
+                <p>Dr. {{ doctor_name }} | Tamil Nadu Health Network</p>
+            </div>
+            
+            <form method="POST" action="{{ url_for('doctor_prescribe') }}">
+                
+                <div class="form-group">
+                    <label for="patient_uid"><i class="fas fa-id-card" style="color: var(--primary-color);"></i> Patient ID (UID)</label>
+                    <input type="text" id="patient_uid" name="patient_uid" class="form-input" placeholder="e.g. j2L8x9..." required>
+                    <small style="color: var(--text-color-light); margin-top: 5px; display: block;">Enter the patient's unique system UID to attach this prescription to their records.</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="diagnosis"><i class="fas fa-stethoscope" style="color: var(--primary-color);"></i> Diagnosis</label>
+                    <input type="text" id="diagnosis" name="diagnosis" class="form-input" placeholder="e.g. Viral Fever, Hypertension" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="medications"><i class="fas fa-pills" style="color: var(--primary-color);"></i> Medications &amp; Dosage
+                        <span style="font-size:0.78rem;color:#10b981;font-weight:500;margin-left:8px;"><i class="fas fa-microphone"></i> Voice input supported</span>
+                    </label>
+                    <div class="textarea-wrapper">
+                        <textarea id="medications" name="medications" class="form-input" placeholder="1. Paracetamol 500mg - 1-0-1 (After Food) - 3 Days&#10;2. Vitamin C - 0-1-0 - 5 Days" required style="padding-bottom:55px;"></textarea>
+                        <button type="button" class="mic-btn" id="mic-btn" onclick="toggleVoiceInput()" title="Click to dictate medications">
+                            <i class="fas fa-microphone" id="mic-icon"></i>
+                        </button>
+                    </div>
+                    <small style="color: var(--text-color-light); margin-top: 5px; display: block;">Click the <i class="fas fa-microphone" style="color:#10b981;"></i> button to use voice input. Speak clearly, e.g. "Paracetamol 500mg one tablet three times a day".</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="notes"><i class="fas fa-comment-medical" style="color: var(--primary-color);"></i> Additional Advice / Notes</label>
+                    <textarea id="notes" name="notes" class="form-input" placeholder="Drink plenty of warm water. Review after 3 days."></textarea>
+                </div>
+                
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-signature"></i> Sign &amp; Issue Prescription
+                </button>
+            </form>
+
+            <!-- Drug Interaction Checker -->
+            <div class="drug-checker-card">
+                <h3><i class="fas fa-pills"></i> Drug Interaction Checker</h3>
+                <p style="font-size:0.88rem;color:var(--text-color-light);margin-top:5px;">Enter two drug names to instantly check for dangerous interactions (powered by NIH RxNAV — free public API).</p>
+                <div class="drug-input-row">
+                    <input type="text" id="drug1" placeholder="Drug 1 e.g. Metformin">
+                    <input type="text" id="drug2" placeholder="Drug 2 e.g. Aspirin">
+                    <button class="btn-check-drug" onclick="checkInteraction()"><i class="fas fa-search"></i> Check</button>
+                </div>
+                <div id="interaction-result"></div>
+            </div>
+        </div>
+
+    </main>
+
+    {% include 'global_features.html' %}
+
+    <script>
+        // ---- Voice-to-Text (Web Speech API) ----
+        let recognition = null;
+        let isRecording = false;
+
+        function toggleVoiceInput() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert('Voice input is not supported in this browser. Please use Chrome or Edge.');
+                return;
+            }
+            if (isRecording) {
+                recognition.stop();
+                return;
+            }
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.lang = 'en-IN';
+            recognition.continuous = true;
+            recognition.interimResults = true;
+
+            const btn = document.getElementById('mic-btn');
+            const icon = document.getElementById('mic-icon');
+            const textarea = document.getElementById('medications');
+
+            recognition.onstart = () => {
+                isRecording = true;
+                btn.classList.add('recording');
+                icon.className = 'fas fa-stop';
+            };
+
+            recognition.onresult = (e) => {
+                let interim = '';
+                let final = '';
+                for (let i = e.resultIndex; i < e.results.length; i++) {
+                    if (e.results[i].isFinal) final += e.results[i][0].transcript;
+                    else interim += e.results[i][0].transcript;
+                }
+                if (final) textarea.value += (textarea.value ? '\n' : '') + final.trim();
+            };
+
+            recognition.onerror = (e) => {
+                console.error('Speech error:', e.error);
+                stopRecording();
+            };
+
+            recognition.onend = () => stopRecording();
+
+            recognition.start();
+        }
+
+        function stopRecording() {
+            isRecording = false;
+            const btn = document.getElementById('mic-btn');
+            const icon = document.getElementById('mic-icon');
+            if (btn) { btn.classList.remove('recording'); }
+            if (icon) icon.className = 'fas fa-microphone';
+        }
+
+        // ---- Drug Interaction Checker (NIH RxNAV API — free, no key needed) ----
+        async function checkInteraction() {
+            const d1 = document.getElementById('drug1').value.trim();
+            const d2 = document.getElementById('drug2').value.trim();
+            const resultBox = document.getElementById('interaction-result');
+
+            if (!d1 || !d2) {
+                resultBox.className = 'result-warn';
+                resultBox.style.display = 'block';
+                resultBox.innerHTML = '<i class="fas fa-exclamation-circle"></i> Please enter both drug names.';
+                return;
+            }
+
+            resultBox.className = 'result-loading';
+            resultBox.style.display = 'block';
+            resultBox.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking interactions via NIH RxNAV...';
+
+            try {
+                // Step 1: Get RxCUI for drug 1
+                const r1 = await fetch(`https://rxnav.nlm.nih.gov/REST/rxcui.json?name=${encodeURIComponent(d1)}&search=1`);
+                const j1 = await r1.json();
+                const rxcui1 = j1?.idGroup?.rxnormId?.[0];
+
+                // Step 2: Get RxCUI for drug 2
+                const r2 = await fetch(`https://rxnav.nlm.nih.gov/REST/rxcui.json?name=${encodeURIComponent(d2)}&search=1`);
+                const j2 = await r2.json();
+                const rxcui2 = j2?.idGroup?.rxnormId?.[0];
+
+                if (!rxcui1 || !rxcui2) {
+                    resultBox.className = 'result-warn';
+                    resultBox.innerHTML = `<i class="fas fa-question-circle"></i> <strong>Could not identify:</strong> ${!rxcui1 ? `"${d1}"` : `"${d2}"`} in the NIH drug database. Check spelling.`;
+                    return;
+                }
+
+                // Step 3: Check interaction
+                const ri = await fetch(`https://rxnav.nlm.nih.gov/REST/interaction/interaction.json?rxcui=${rxcui1}`);
+                const ji = await ri.json();
+                const groups = ji?.interactionTypeGroup || [];
+                let found = false;
+                let interactionText = '';
+
+                for (const group of groups) {
+                    for (const type of group.interactionType || []) {
+                        for (const pair of type.interactionPair || []) {
+                            const concepts = pair.interactionConcept || [];
+                            const names = concepts.map(c => c.minConceptItem?.name?.toLowerCase());
+                            if (names.some(n => n && n.includes(d2.toLowerCase()))) {
+                                found = true;
+                                interactionText = pair.description || 'Potential interaction detected.';
+                            }
+                        }
+                    }
+                }
+
+                if (found) {
+                    resultBox.className = 'result-warn';
+                    resultBox.innerHTML = `<strong><i class="fas fa-exclamation-triangle"></i> Interaction Found!</strong><br><span style="margin-top:5px;display:block;">${interactionText}</span><br><small>Source: NIH RxNAV. Always consult clinical guidelines before prescribing.</small>`;
+                } else {
+                    resultBox.className = 'result-safe';
+                    resultBox.innerHTML = `<strong><i class="fas fa-check-circle"></i> No Known Interaction</strong><br><span style="margin-top:5px;display:block;">No significant interactions found between <strong>${d1}</strong> and <strong>${d2}</strong> in the NIH database.</span>`;
+                }
+            } catch (err) {
+                resultBox.className = 'result-warn';
+                resultBox.innerHTML = `<i class="fas fa-wifi"></i> Network error. Could not reach NIH RxNAV. Check internet connection.`;
+            }
+        }
+    </script>
+
+</body>
+</html>

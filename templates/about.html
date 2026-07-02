@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>About Us - EHR Management</title>
+    
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <!-- Embedded CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+    {% include '_header.html' %}
+
+
+    <!-- Page Header Banner -->
+    <div class="page-header-card">
+        <div class="page-header-inner">
+            <div class="page-header-icon"><i class="fas fa-landmark"></i></div>
+            <div class="page-header-text">
+                <div class="page-header-breadcrumb">
+                    <a href="{{ url_for('home') }}">Home</a>
+                    <i class="fas fa-chevron-right"></i>
+                    <span>About</span>
+                </div>
+                <h1>About Tamil Nadu's <span>Healthcare</span></h1>
+                <p>Committed to providing every citizen with accessible, affordable, and high-quality medical care through digital innovation.</p>
+                <div class="page-header-badge"><i class="fas fa-shield-alt"></i> Government of Tamil Nadu – Official Initiative</div>
+            </div>
+        </div>
+    </div>
+
+    <main class="container">
+        <section class="about-section">
+            <h1 class="section-title">About Tamil Nadu's Healthcare Initiative</h1>
+            <p class="section-subtitle">
+                The Government of Tamil Nadu is committed to providing its citizens with a superior standard of healthcare. Our mission is to ensure that quality medical services are accessible and affordable for every individual across the state.
+            </p>
+        
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-hospital-alt"></i>
+                    </div>
+                    <h3>Extensive Hospital Network</h3>
+                    <p>
+                        The state boasts a vast network of over 100 government hospitals, from primary healthcare centers to major medical college hospitals, ensuring that quality care is available even in remote areas.
+                    </p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-microscope"></i>
+                    </div>
+                    <h3>Advanced Medical Technology</h3>
+                    <p>
+                        Our hospitals are equipped with advanced medical equipment and staffed by highly-trained professionals to provide accurate diagnoses and effective treatment across various medical specialities.
+                    </p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <h3>Patient-Centric Care</h3>
+                    <p>
+                        Our healthcare initiative focuses on delivering compassionate and holistic care to all patients, prioritizing their well-being and ensuring a positive treatment experience.
+                    </p>
+                </div>
+            </div>
+        
+            <div style="margin-top: 50px;">
+                <h2 class="section-title" style="margin-bottom: 20px;">Our Vision & Mission</h2>
+                <p class="section-subtitle" style="max-width: 800px;">
+                    <strong>Vision:</strong> To build a healthier Tamil Nadu by leveraging technology to provide seamless, secure, and accessible healthcare for all citizens. We aim to create a single, unified health record for every citizen, empowering them to take control of their health journey.
+                </p>
+                <p class="section-subtitle" style="max-width: 800px;">
+                    <strong>Mission:</strong> Our mission is to digitize healthcare records, streamline communication between patients and providers, and enable data-driven policy-making to improve public health outcomes across the state.
+                </p>
+            </div>
+        
+            <div style="margin-top: 50px;">
+                <h2 class="section-title" style="margin-bottom: 20px;">Commitment to Public Health</h2>
+                <p class="section-subtitle" style="max-width: 800px;">
+                    The Tamil Nadu government is deeply committed to the well-being of its people. We go beyond providing hospitals and schemes by actively working on a holistic approach to public health.
+                </p>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-globe-americas"></i>
+                        </div>
+                        <h3>Rural Healthcare Outreach</h3>
+                        <p>
+                            We are actively expanding our medical services to the most remote villages, ensuring that no citizen is left behind and everyone has access to a nearby healthcare facility.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <h3>Innovation and Technology</h3>
+                        <p>
+                            By investing in cutting-edge medical technology and digital platforms like this EHR system, we are creating a modern, efficient, and data-driven healthcare ecosystem.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-book-reader"></i>
+                        </div>
+                        <h3>Health Education and Awareness</h3>
+                        <p>
+                            We run widespread public health campaigns to educate citizens on preventive care, hygiene, and healthy lifestyles, empowering them to make informed choices for their well-being.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- Page Content Ends Here -->
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-about">
+                <div class="footer-logo">
+                    <img src="{{ url_for('static', filename='img/tn_logo.svg') }}" alt="Tamil Nadu Government Logo" />
+                    <h3>Government of Tamil Nadu</h3>
+                </div>
+                <p>Providing accessible and secure healthcare solutions for all citizens through innovative technology.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <ul>
+                       <li><a href="{{ url_for('home') }}">Home</a></li>
+                     <li><a href="{{ url_for('about') }}">About </a></li>
+                     <li><a href="{{ url_for('patient_register') }}">Patient Registration</a></li>
+                    <li><a href="{{ url_for('doctor_login') }}">Doctor Login</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="#">FAQs</a></li>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Contact</h4>
+                <ul>
+                    <li><i class="fas fa-phone"></i> +91 9876543210</li>
+                    <li><i class="fas fa-envelope"></i> ehrsystem2k25@gmail.com</li>
+                    <li><i class="fas fa-map-marker-alt"></i> Health Department, Chennai</li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            &copy; 2025 Government of Tamil Nadu. All Rights Reserved.
+        </div>
+    </footer>
+
+    <!-- Embedded JS for mobile menu -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuToggle = document.querySelector('.mobile-menu-toggle');
+            const headerRight = document.querySelector('.header-right');
+
+            if (menuToggle && headerRight) {
+                menuToggle.addEventListener('click', () => {
+                    headerRight.classList.toggle('is-open');
+                    const icon = menuToggle.querySelector('i');
+                    icon.classList.toggle('fa-bars');
+                    icon.classList.toggle('fa-times');
+                });
+            }
+        });
+    </script>
+    {% include 'global_features.html' %}
+</body>
+</html>

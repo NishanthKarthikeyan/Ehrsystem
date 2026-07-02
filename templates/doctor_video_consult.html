@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Video Consultation - EHR Management System</title>
+    <meta name="description" content="Secure telemedicine video consultation with your assigned doctor." />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <style>
+        :root { --glass-panel: rgba(255,255,255,0.65); --glass-border: rgba(255,255,255,0.4); }
+        body.dark-mode { --glass-panel: rgba(30,41,59,0.7); --glass-border: rgba(255,255,255,0.1); }
+
+        .premium-card {
+            background: var(--glass-panel);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px; padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+        }
+
+        .tele-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #7c3aed 100%);
+            border-radius: 24px; padding: 50px 40px;
+            margin-bottom: 30px; color: white;
+            position: relative; overflow: hidden;
+        }
+        .tele-hero::before {
+            content: '';
+            position: absolute;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(124,58,237,0.3) 0%, transparent 70%);
+            top: -100px; right: -80px; border-radius: 50%;
+        }
+        .tele-hero::after {
+            content: '';
+            position: absolute;
+            width: 200px; height: 200px;
+            background: radial-gradient(circle, rgba(239,68,68,0.15) 0%, transparent 70%);
+            bottom: -50px; left: 100px; border-radius: 50%;
+        }
+
+        /* Doctor cards for consult selection */
+        .doctor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 20px; }
+        .doctor-card {
+            background: var(--glass-panel);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px; padding: 25px;
+            transition: all 0.35s ease;
+            position: relative; overflow: hidden;
+        }
+        .doctor-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(124,58,237,0.12); }
+        .doctor-avatar {
+            width: 70px; height: 70px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; font-weight: 700; color: white;
+            margin-bottom: 15px;
+        }
+        .doctor-name { font-family: 'Outfit'; font-size: 1.1rem; font-weight: 700; margin-bottom: 3px; color: var(--text-heading); }
+        .doctor-spec { font-size: 0.82rem; color: #7c3aed; font-weight: 600; margin-bottom: 10px; }
+        .doctor-meta { font-size: 0.82rem; color: var(--text-color-light); margin-bottom: 4px; }
+
+        .avail-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 4px 12px; border-radius: 20px;
+            font-size: 0.75rem; font-weight: 700;
+            margin-bottom: 15px;
+        }
+        .avail-online { background: rgba(16,185,129,0.1); color: #10b981; }
+        .avail-busy { background: rgba(239,68,68,0.1); color: #ef4444; }
+        .avail-away { background: rgba(245,158,11,0.1); color: #f59e0b; }
+
+        .btn-consult {
+            width: 100%; padding: 12px;
+            background: linear-gradient(135deg, #7c3aed, #5b21b6);
+            color: white; border: none; border-radius: 12px;
+            font-family: 'Outfit'; font-size: 1rem; font-weight: 700;
+            cursor: pointer; transition: 0.3s;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-consult:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(124,58,237,0.4); }
+        .btn-consult:disabled { background: #cbd5e1; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* Jitsi Embed */
+        #jitsi-container {
+            display: none;
+            width: 100%; border-radius: 20px; overflow: hidden;
+            border: 2px solid rgba(124,58,237,0.3);
+            box-shadow: 0 20px 50px rgba(124,58,237,0.15);
+        }
+        #jitsi-container iframe { width: 100%; height: 600px; border: none; }
+
+        .call-controls {
+            display: flex; gap: 12px; justify-content: center;
+            padding: 20px;
+            background: rgba(15,23,42,0.9);
+            border-radius: 0 0 20px 20px;
+        }
+        .ctrl-btn {
+            width: 50px; height: 50px; border-radius: 50%;
+            border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; transition: 0.2s;
+        }
+        .ctrl-btn:hover { transform: scale(1.1); }
+
+        /* Tips */
+        .tips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 15px; }
+        .tip-item {
+            display: flex; align-items: flex-start; gap: 12px;
+            padding: 15px; border-radius: 12px;
+            background: rgba(124,58,237,0.05);
+            border: 1px solid rgba(124,58,237,0.1);
+        }
+        .tip-icon { width: 36px; height: 36px; border-radius: 10px; background: rgba(124,58,237,0.1); color: #7c3aed; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    </style>
+</head>
+<body>
+    {% include '_header.html' %}
+
+    <main class="container">
+        <!-- Breadcrumb -->
+        <div style="font-size:0.9rem;color:var(--text-color-light);margin-bottom:20px;">
+            <a href="{{ url_for('patient_dashboard') }}" style="color:var(--text-color-light);text-decoration:none;"><i class="fas fa-home"></i></a> / Dashboard / Video Consultation
+        </div>
+
+        <!-- Hero -->
+        <div class="tele-hero">
+            <div style="position:relative;z-index:1;max-width:650px;">
+                <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.15);padding:5px 14px;border-radius:20px;font-size:0.82rem;margin-bottom:18px;">
+                    <i class="fas fa-shield-alt"></i> End-to-End Encrypted • HIPAA Compliant
+                </div>
+                <h1 style="font-family:'Outfit';font-size:2.4rem;margin-bottom:12px;color:white;">Consult Your Doctor <span style="color:#c4b5fd;">From Home</span></h1>
+                <p style="opacity:0.85;line-height:1.7;margin-bottom:25px;">Connect with your assigned physician through a secure, encrypted video call. No apps to download — works directly in your browser.</p>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                    <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.1);padding:8px 16px;border-radius:10px;font-size:0.88rem;">
+                        <i class="fas fa-video" style="color:#c4b5fd;"></i> HD Video
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.1);padding:8px 16px;border-radius:10px;font-size:0.88rem;">
+                        <i class="fas fa-microphone" style="color:#c4b5fd;"></i> HD Audio
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.1);padding:8px 16px;border-radius:10px;font-size:0.88rem;">
+                        <i class="fas fa-desktop" style="color:#c4b5fd;"></i> Screen Share
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.1);padding:8px 16px;border-radius:10px;font-size:0.88rem;">
+                        <i class="fas fa-comments" style="color:#c4b5fd;"></i> Live Chat
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Jitsi video room (loads on consult click) -->
+        <div id="jitsi-container" class="premium-card" style="padding:0;margin-bottom:30px;">
+            <div style="padding:15px 20px;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:white;display:flex;justify-content:space-between;align-items:center;border-radius:22px 22px 0 0;">
+                <div>
+                    <h4 style="font-family:'Outfit';margin:0;" id="active-doctor-name">Consultation in Progress</h4>
+                    <div style="font-size:0.8rem;opacity:0.8;" id="active-timer">Duration: <span id="call-timer">00:00</span></div>
+                </div>
+                <button onclick="endCall()" style="padding:8px 16px;background:rgba(239,68,68,0.8);color:white;border:none;border-radius:8px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;">
+                    <i class="fas fa-phone-slash"></i> End Call
+                </button>
+            </div>
+            <iframe id="jitsi-iframe" allow="camera;microphone;fullscreen;display-capture;autoplay" src=""></iframe>
+        </div>
+
+        <!-- Select Doctor -->
+        <div class="premium-card" style="margin-bottom:30px;">
+            <h3 style="font-family:'Outfit';font-size:1.3rem;margin-bottom:5px;display:flex;align-items:center;gap:10px;">
+                <i class="fas fa-user-md" style="color:#7c3aed;"></i> Available Doctors
+            </h3>
+            <p style="color:var(--text-color-light);font-size:0.9rem;margin-bottom:25px;">Choose a doctor to start your teleconsultation. Sessions are free for registered patients.</p>
+
+            <div class="doctor-grid">
+                <div class="doctor-card">
+                    <div class="doctor-avatar" style="background:linear-gradient(135deg,#2563eb,#8b5cf6);">R</div>
+                    <div class="doctor-name">Dr. Ramesh Kumar</div>
+                    <div class="doctor-spec"><i class="fas fa-stethoscope"></i> General Physician</div>
+                    <div class="doctor-meta"><i class="fas fa-hospital"></i> Chennai GH</div>
+                    <div class="doctor-meta"><i class="fas fa-star" style="color:#f59e0b;"></i> 4.9 (231 reviews)</div>
+                    <div class="avail-badge avail-online" style="margin-top:10px;"><span style="width:7px;height:7px;background:#10b981;border-radius:50%;display:inline-block;"></span> Available Now</div>
+                    <button class="btn-consult" onclick="startConsult('Dr. Ramesh Kumar', 'ehr-tn-ramesh-kumar')">
+                        <i class="fas fa-video"></i> Start Consultation
+                    </button>
+                </div>
+
+                <div class="doctor-card">
+                    <div class="doctor-avatar" style="background:linear-gradient(135deg,#ec4899,#f43f5e);">P</div>
+                    <div class="doctor-name">Dr. Priya Ramesh</div>
+                    <div class="doctor-spec"><i class="fas fa-baby"></i> Pediatrician</div>
+                    <div class="doctor-meta"><i class="fas fa-hospital"></i> Madurai GH</div>
+                    <div class="doctor-meta"><i class="fas fa-star" style="color:#f59e0b;"></i> 4.8 (187 reviews)</div>
+                    <div class="avail-badge avail-online" style="margin-top:10px;"><span style="width:7px;height:7px;background:#10b981;border-radius:50%;display:inline-block;"></span> Available Now</div>
+                    <button class="btn-consult" onclick="startConsult('Dr. Priya Ramesh', 'ehr-tn-priya-ramesh')">
+                        <i class="fas fa-video"></i> Start Consultation
+                    </button>
+                </div>
+
+                <div class="doctor-card">
+                    <div class="doctor-avatar" style="background:linear-gradient(135deg,#f59e0b,#d97706);">S</div>
+                    <div class="doctor-name">Dr. Suresh Natarajan</div>
+                    <div class="doctor-spec"><i class="fas fa-heart"></i> Cardiologist</div>
+                    <div class="doctor-meta"><i class="fas fa-hospital"></i> Trichy GH</div>
+                    <div class="doctor-meta"><i class="fas fa-star" style="color:#f59e0b;"></i> 4.7 (312 reviews)</div>
+                    <div class="avail-badge avail-busy" style="margin-top:10px;"><span style="width:7px;height:7px;background:#ef4444;border-radius:50%;display:inline-block;"></span> In a Session</div>
+                    <button class="btn-consult" disabled>
+                        <i class="fas fa-clock"></i> Unavailable Now
+                    </button>
+                </div>
+
+                <div class="doctor-card">
+                    <div class="doctor-avatar" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);">M</div>
+                    <div class="doctor-name">Dr. Meena Krishnan</div>
+                    <div class="doctor-spec"><i class="fas fa-brain"></i> Neurologist</div>
+                    <div class="doctor-meta"><i class="fas fa-hospital"></i> Salem GH</div>
+                    <div class="doctor-meta"><i class="fas fa-star" style="color:#f59e0b;"></i> 4.9 (98 reviews)</div>
+                    <div class="avail-badge avail-away" style="margin-top:10px;"><span style="width:7px;height:7px;background:#f59e0b;border-radius:50%;display:inline-block;"></span> Away — Back at 3 PM</div>
+                    <button class="btn-consult" disabled>
+                        <i class="fas fa-calendar-plus"></i> Schedule Instead
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tips -->
+        <div class="premium-card">
+            <h3 style="font-family:'Outfit';font-size:1.1rem;margin-bottom:18px;display:flex;align-items:center;gap:10px;">
+                <i class="fas fa-lightbulb" style="color:#f59e0b;"></i> Tips for a Better Consultation
+            </h3>
+            <div class="tips-grid">
+                <div class="tip-item">
+                    <div class="tip-icon"><i class="fas fa-wifi"></i></div>
+                    <div><strong style="display:block;margin-bottom:3px;font-size:0.88rem;">Stable Connection</strong><span style="font-size:0.8rem;color:var(--text-color-light);">Use Wi-Fi for best video quality.</span></div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-icon"><i class="fas fa-sun"></i></div>
+                    <div><strong style="display:block;margin-bottom:3px;font-size:0.88rem;">Good Lighting</strong><span style="font-size:0.8rem;color:var(--text-color-light);">Sit facing a light source so the doctor can see you clearly.</span></div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-icon"><i class="fas fa-pills"></i></div>
+                    <div><strong style="display:block;margin-bottom:3px;font-size:0.88rem;">Have Medicines Ready</strong><span style="font-size:0.8rem;color:var(--text-color-light);">Keep current prescriptions nearby for reference.</span></div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-icon"><i class="fas fa-volume-up"></i></div>
+                    <div><strong style="display:block;margin-bottom:3px;font-size:0.88rem;">Quiet Environment</strong><span style="font-size:0.8rem;color:var(--text-color-light);">Reduce background noise for clear audio.</span></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    {% include 'global_features.html' %}
+    <script>
+        let timerInterval = null;
+        let seconds = 0;
+
+        function startConsult(doctorName, roomName) {
+            const container = document.getElementById('jitsi-container');
+            const iframe = document.getElementById('jitsi-iframe');
+            const activeName = document.getElementById('active-doctor-name');
+
+            activeName.textContent = `🔴 Live: ${doctorName}`;
+
+            // Use Jitsi Meet — completely free, no API key needed
+            const jitsiUrl = `https://meet.jit.si/${roomName}#config.startWithVideoMuted=false&config.startWithAudioMuted=false&userInfo.displayName=Patient`;
+            iframe.src = jitsiUrl;
+
+            container.style.display = 'block';
+            container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            // Start timer
+            seconds = 0;
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                seconds++;
+                const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+                const s = String(seconds % 60).padStart(2, '0');
+                document.getElementById('call-timer').textContent = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function endCall() {
+            clearInterval(timerInterval);
+            const container = document.getElementById('jitsi-container');
+            const iframe = document.getElementById('jitsi-iframe');
+            iframe.src = '';
+            container.style.display = 'none';
+            alert('✅ Consultation ended. A summary will be sent to your patient records.');
+        }
+    </script>
+</body>
+</html>

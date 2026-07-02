@@ -1,0 +1,595 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - EHR Management{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --glass-panel: rgba(255, 255, 255, 0.85);
+        --glass-border: rgba(255, 255, 255, 0.6);
+        --card-radius: 20px;
+    }
+
+    body.dark-mode {
+        --glass-panel: rgba(30, 41, 59, 0.85);
+        --glass-border: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Page Header */
+    .admin-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 35px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .admin-header h2 {
+        font-size: 2.2rem;
+        font-family: 'Outfit';
+        margin: 0;
+        background: linear-gradient(135deg, var(--primary-color), var(--danger-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    body.dark-mode .admin-header h2 {
+        background: linear-gradient(135deg, #f8fafc, #fca5a5);
+        -webkit-background-clip: text;
+    }
+    
+    .admin-header p {
+        color: var(--text-color-light);
+        font-size: 1.05rem;
+        margin-top: 5px;
+    }
+
+    .btn-logout-premium {
+        background: linear-gradient(135deg, var(--danger-color), #f87171);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 8px 20px rgba(239, 68, 68, 0.25);
+    }
+    .btn-logout-premium:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 25px rgba(239, 68, 68, 0.35);
+        color: white;
+    }
+
+    /* Stats Grid */
+    .admin-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+
+    .admin-stat-card {
+        background: var(--glass-panel);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        padding: 30px 25px;
+        border-radius: var(--card-radius);
+        box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.05);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .admin-stat-card::before {
+        content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+    }
+    .admin-stat-card.patients::before { background: var(--primary-color); }
+    .admin-stat-card.doctors::before { background: var(--success-color); }
+    .admin-stat-card.hospitals::before { background: var(--accent-color); }
+    .admin-stat-card.records::before { background: var(--danger-color); }
+    
+    .admin-stat-card:hover {
+        transform: translateY(-5px) scale(1.02);
+        box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-icon {
+        width: 60px; height: 60px;
+        border-radius: 15px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.8rem;
+    }
+    .admin-stat-card.patients .stat-icon { background: rgba(15, 23, 42, 0.1); color: var(--primary-color); }
+    .admin-stat-card.doctors .stat-icon { background: rgba(16, 185, 129, 0.1); color: var(--success-color); }
+    .admin-stat-card.hospitals .stat-icon { background: rgba(245, 158, 11, 0.1); color: var(--accent-color); }
+    .admin-stat-card.records .stat-icon { background: rgba(239, 68, 68, 0.1); color: var(--danger-color); }
+    
+    body.dark-mode .stat-icon { background: rgba(255, 255, 255, 0.1) !important; }
+
+    .stat-details h3 {
+        font-size: 2.2rem; margin: 0 0 5px; font-family: 'Outfit';
+        color: var(--text-heading); line-height: 1;
+    }
+    .stat-details p {
+        margin: 0; color: var(--text-color-light); font-size: 0.95rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+
+    /* Main Dashboard Layout */
+    .admin-dashboard-layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+    @media(min-width: 1024px) {
+        .admin-dashboard-layout { grid-template-columns: 2fr 1fr; }
+    }
+
+    /* Glass Cards */
+    .admin-glass-card {
+        background: var(--glass-panel);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--card-radius);
+        padding: 30px;
+        box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.05);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .card-header-flex {
+        display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 2px solid var(--border-color); padding-bottom: 15px;
+    }
+    .card-header-flex h3 {
+        margin: 0; font-family: 'Outfit'; font-size: 1.4rem; color: var(--text-heading); display: flex; align-items: center; gap: 10px;
+    }
+
+    /* Premium Table */
+    .admin-table { width: 100%; border-collapse: separate; border-spacing: 0 10px; margin-top: 10px; }
+    .admin-table th {
+        text-align: left; padding: 0 15px 10px; color: var(--text-color-light); font-weight: 600; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.5px;
+    }
+    .admin-table td {
+        padding: 15px; background: rgba(255,255,255,0.4); color: var(--text-heading); border-top: 1px solid var(--glass-border); border-bottom: 1px solid var(--glass-border); font-size: 0.95rem;
+    }
+    body.dark-mode .admin-table td { background: rgba(15,23,42,0.4); border-color: rgba(255,255,255,0.05); }
+    .admin-table td:first-child { border-left: 1px solid var(--glass-border); border-radius: 12px 0 0 12px; font-weight: 600;}
+    .admin-table td:last-child { border-right: 1px solid var(--glass-border); border-radius: 0 12px 12px 0; }
+    .admin-table tbody tr { transition: 0.2s; }
+    .admin-table tbody tr:hover td { background: white; transform: scale(1.01); box-shadow: 0 5px 15px rgba(0,0,0,0.02); }
+    body.dark-mode .admin-table tbody tr:hover td { background: rgba(30,41,59,0.8); }
+
+    .btn-approve {
+        padding: 6px 12px; background: linear-gradient(135deg, var(--success-color), #059669); color: white;
+        border: none; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: 0.3s;
+        display: flex; align-items: center; gap: 5px; box-shadow: 0 4px 10px rgba(16,185,129,0.2);
+    }
+    .btn-approve:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(16,185,129,0.3); }
+
+    /* System Status List */
+    .status-list { list-style: none; padding: 0; margin: 0; }
+    .status-list li {
+        display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid var(--border-color);
+    }
+    .status-list li:last-child { border-bottom: none; }
+    .status-label { display: flex; align-items: center; gap: 12px; color: var(--text-heading); font-weight: 500; }
+    .status-label i { width: 35px; height: 35px; border-radius: 10px; background: rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: center; color: var(--text-color-light); transition: 0.3s; }
+    body.dark-mode .status-label i { background: rgba(255,255,255,0.05); }
+    
+    .status-badge {
+        background: rgba(16, 185, 129, 0.1); color: var(--success-color); padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; gap: 5px;
+    }
+    .status-badge.warning { background: rgba(245, 158, 11, 0.1); color: var(--accent-color); }
+    .status-badge.danger { background: rgba(239, 68, 68, 0.1); color: var(--danger-color); }
+
+    /* Quick Action Tools */
+    .tools-grid { display: grid; gap: 12px; }
+    .tool-btn {
+        background: rgba(255,255,255,0.5); border: 1px solid var(--border-color); padding: 15px; border-radius: 12px;
+        display: flex; align-items: center; gap: 15px; cursor: pointer; transition: 0.3s; color: var(--text-heading); font-family: 'Poppins'; font-weight: 500; font-size: 0.95rem; text-align: left;
+    }
+    body.dark-mode .tool-btn { background: rgba(15,23,42,0.5); }
+    .tool-btn i { font-size: 1.2rem; width: 25px; text-align: center; }
+    .tool-btn:hover { background: white; transform: translateX(5px); box-shadow: 0 5px 15px rgba(0,0,0,0.05); border-color: var(--secondary-light); }
+    body.dark-mode .tool-btn:hover { background: rgba(30,41,59,0.9); }
+
+    .date-badge { background: rgba(37,99,235,0.1); color: var(--primary-color); padding: 5px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; }
+    body.dark-mode .date-badge { background: rgba(56,189,248,0.1); color: #38bdf8; }
+
+</style>
+
+<main class="container" style="max-width: 1400px;">
+    
+    <div class="admin-header" data-aos="fade-down">
+        <div>
+            <h2><i class="fas fa-shield-alt"></i> Control Center</h2>
+            <p>System Overview, Analytics, and Management</p>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn-logout-premium">
+            <i class="fas fa-power-off"></i> Terminate Session
+        </a>
+    </div>
+
+    <!-- Global Stats -->
+    <div class="admin-stats-grid" data-aos="fade-up" data-aos-delay="100">
+        <div class="admin-stat-card patients">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-details">
+                <h3>{{ "{:,}".format(stats.total_patients) }}</h3>
+                <p>Citizens Registered</p>
+            </div>
+        </div>
+        <div class="admin-stat-card doctors">
+            <div class="stat-icon"><i class="fas fa-user-md"></i></div>
+            <div class="stat-details">
+                <h3>{{ "{:,}".format(stats.total_doctors) }}</h3>
+                <p>Verified Doctors</p>
+            </div>
+        </div>
+        <div class="admin-stat-card hospitals">
+            <div class="stat-icon"><i class="fas fa-hospital-alt"></i></div>
+            <div class="stat-details">
+                <h3>{{ "{:,}".format(stats.total_hospitals) }}</h3>
+                <p>Hospitals Enrolled</p>
+            </div>
+        </div>
+        <div class="admin-stat-card records">
+            <div class="stat-icon"><i class="fas fa-file-medical"></i></div>
+            <div class="stat-details">
+                <h3>{{ "{:,}".format(stats.total_records) }}</h3>
+                <p>Records Digitized</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-dashboard-layout">
+        
+        <div style="display: flex; flex-direction: column; gap: 30px;">
+            <!-- Doctor Approvals -->
+            <div class="admin-glass-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-header-flex">
+                    <h3><i class="fas fa-user-clock" style="color:var(--accent-color)"></i> Pending Approvals</h3>
+                    <div style="background: rgba(245,158,11,0.1); color: var(--accent-color); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;">Action Required</div>
+                </div>
+                
+                <div style="overflow-x: auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Dr. ID</th>
+                                <th>Full Name</th>
+                                <th>Specialty</th>
+                                <th>Hospital Assignment</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doctor in pending_doctors %}
+                            <tr>
+                                <td>{{ doctor.id }}</td>
+                                <td>{{ doctor.name }}</td>
+                                <td>{{ doctor.specialty }}</td>
+                                <td>{{ doctor.hospital }}</td>
+                                <td>
+                                    <button class="btn-approve" onclick="approveDoc('{{ doctor.id }}')"><i class="fas fa-check"></i> Verify</button>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: var(--text-color-light); padding: 30px;">No pending verifications. All clear!</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Admin Analytics Chart -->
+            <div class="admin-glass-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="card-header-flex">
+                    <h3><i class="fas fa-chart-line" style="color:var(--secondary-color)"></i> Network Growth Analytics</h3>
+                </div>
+                <div style="position: relative; height: 350px; width: 100%;">
+                    <canvas id="adminGrowthChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 30px;">
+            <!-- System Status -->
+            <div class="admin-glass-card" data-aos="fade-up" data-aos-delay="400">
+                <div class="card-header-flex">
+                    <h3><i class="fas fa-server" style="color:var(--success-color)"></i> System Status</h3>
+                </div>
+                <ul class="status-list">
+                    <li>
+                        <div class="status-label"><i class="fas fa-database"></i> Core Database</div>
+                        <div class="status-badge"><i class="fas fa-check-circle"></i> Online</div>
+                    </li>
+                    <li>
+                        <div class="status-label"><i class="fas fa-cloud"></i> API Gateway</div>
+                        <div class="status-badge"><i class="fas fa-check-circle"></i> 99.9% Uptime</div>
+                    </li>
+                    <li>
+                        <div class="status-label"><i class="fas fa-shield-alt"></i> Security Firewall</div>
+                        <div class="status-badge"><i class="fas fa-check-circle"></i> Active</div>
+                    </li>
+                    <li>
+                        <div class="status-label"><i class="fas fa-sync"></i> Data Sync</div>
+                        <div class="status-badge warning"><i class="fas fa-exclamation-triangle"></i> Syncing...</div>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Hospital Network Status -->
+            <div class="admin-glass-card" data-aos="fade-up" data-aos-delay="450">
+                <div class="card-header-flex">
+                    <h3><i class="fas fa-hospital-symbol" style="color:var(--accent-color)"></i> Hospital Nodes</h3>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                        <div>
+                            <strong style="color: var(--text-heading); display: block;">Rajiv Gandhi GH</strong>
+                            <span style="font-size: 0.8rem; color: var(--text-color-light);">Chennai</span>
+                        </div>
+                        <div class="status-badge"><i class="fas fa-check"></i> Connected</div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                        <div>
+                            <strong style="color: var(--text-heading); display: block;">Madurai Medical College</strong>
+                            <span style="font-size: 0.8rem; color: var(--text-color-light);">Madurai</span>
+                        </div>
+                        <div class="status-badge"><i class="fas fa-check"></i> Connected</div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong style="color: var(--text-heading); display: block;">Coimbatore GH</strong>
+                            <span style="font-size: 0.8rem; color: var(--text-color-light);">Coimbatore</span>
+                        </div>
+                        <div class="status-badge warning"><i class="fas fa-wifi"></i> High Latency</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="admin-glass-card" data-aos="fade-up" data-aos-delay="500">
+                <div class="card-header-flex">
+                    <h3><i class="fas fa-bolt" style="color:var(--primary-color)"></i> Quick Tools</h3>
+                </div>
+                <div class="tools-grid">
+                    <button class="tool-btn"><i class="fas fa-file-export" style="color: var(--secondary-color);"></i> Export Audit Logs</button>
+                    <button class="tool-btn"><i class="fas fa-broadcast-tower" style="color: var(--accent-color);"></i> Broadcast System Alert</button>
+                    <a href="{{ url_for('admin_manage_users') }}" class="tool-btn" style="text-decoration: none;"><i class="fas fa-users-cog" style="color: var(--success-color);"></i> Manage Users & Roles</a>
+                    <button class="tool-btn"><i class="fas fa-cogs" style="color: var(--text-color-light);"></i> Advanced Settings</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Additional Analytics & Alerts Row (NEW) -->
+    <div class="admin-dashboard-layout" style="margin-top: 30px;">
+        
+        <div style="display: flex; flex-direction: column; gap: 30px;">
+            <!-- Demographics & Resources -->
+            <div class="admin-glass-card" data-aos="fade-up" data-aos-delay="550">
+                <div class="card-header-flex">
+                    <h3><i class="fas fa-chart-pie" style="color:var(--accent-color)"></i> Demographics & Utilization</h3>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: center;">
+                    <div style="position: relative; height: 200px;">
+                        <canvas id="demographicsChart"></canvas>
+                    </div>
+                    <div>
+                        <h4 style="margin: 0 0 15px; color: var(--text-heading); font-family: 'Outfit'; font-size: 1.1rem;">Server Load</h4>
+                        
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px;">
+                                <span>Storage Capacity</span>
+                                <span style="color: var(--primary-color);">68%</span>
+                            </div>
+                            <div style="background: rgba(0,0,0,0.1); border-radius: 10px; height: 8px; overflow: hidden;">
+                                <div style="background: linear-gradient(90deg, var(--primary-color), var(--secondary-color)); width: 68%; height: 100%; border-radius: 10px;"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px;">
+                                <span>Compute Nodes</span>
+                                <span style="color: var(--danger-color);">92%</span>
+                            </div>
+                            <div style="background: rgba(0,0,0,0.1); border-radius: 10px; height: 8px; overflow: hidden;">
+                                <div style="background: linear-gradient(90deg, var(--danger-color), #f87171); width: 92%; height: 100%; border-radius: 10px; animation: pulse 2s infinite;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 30px;">
+            <!-- Security Alerts -->
+            <div class="admin-glass-card" data-aos="fade-up" data-aos-delay="580">
+                <div class="card-header-flex">
+                    <h3><i class="fas fa-shield-virus" style="color:var(--danger-color)"></i> Security Alerts</h3>
+                    <span class="status-badge danger">2 Active</span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <div style="background: rgba(239, 68, 68, 0.1); border-left: 4px solid var(--danger-color); padding: 12px; border-radius: 0 8px 8px 0;">
+                        <strong style="color: var(--danger-color); font-size: 0.95rem; display: block; margin-bottom: 3px;"><i class="fas fa-exclamation-triangle"></i> Brute Force Prevented</strong>
+                        <span style="font-size: 0.85rem; color: var(--text-color-light);">Multiple failed admin logins from IP 45.22.19.112 blocked.</span>
+                    </div>
+                    <div style="background: rgba(245, 158, 11, 0.1); border-left: 4px solid var(--accent-color); padding: 12px; border-radius: 0 8px 8px 0;">
+                        <strong style="color: var(--accent-color); font-size: 0.95rem; display: block; margin-bottom: 3px;"><i class="fas fa-key"></i> SSL Certificate Expiring</strong>
+                        <span style="font-size: 0.85rem; color: var(--text-color-light);">API Gateway SSL certificate expires in 14 days.</span>
+                    </div>
+                    <button class="tool-btn" style="margin-top: 5px; justify-content: center; color: var(--primary-color);"><i class="fas fa-external-link-alt"></i> Open Security Center</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- System Activity Log Section -->
+    <div class="admin-glass-card" data-aos="fade-up" data-aos-delay="600" style="margin-top: 30px; margin-bottom: 30px;">
+        <div class="card-header-flex" style="margin-bottom: 15px;">
+            <h3><i class="fas fa-clipboard-list" style="color:var(--secondary-color)"></i> Recent System Activity</h3>
+            <button class="tool-btn" style="padding: 6px 12px; margin:0;"><i class="fas fa-filter" style="font-size:0.9rem;"></i> Filter Logs</button>
+        </div>
+        
+        <div style="overflow-x: auto;">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>User/System Actor</th>
+                        <th>Action Performed</th>
+                        <th>Status</th>
+                        <th>IP Address / Source</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="date-badge" style="background: rgba(0,0,0,0.05); color: var(--text-heading);">Just Now</span></td>
+                        <td><strong>Admin</strong> <span style="font-size:0.8rem; color:var(--text-color-light);">(System)</span></td>
+                        <td>Logged into Admin Control Center</td>
+                        <td><span style="color: var(--success-color); font-weight:700;"><i class="fas fa-check-circle"></i> Success</span></td>
+                        <td><code style="background: rgba(0,0,0,0.05); padding: 4px 8px; border-radius: 4px; font-size:0.85rem;">192.168.1.45</code></td>
+                    </tr>
+                    <tr>
+                        <td><span class="date-badge" style="background: rgba(0,0,0,0.05); color: var(--text-heading);">2 mins ago</span></td>
+                        <td><strong>Dr. Suresh Kumar</strong></td>
+                        <td>Accessed EHR ID: <em style="color:var(--primary-color);">EHR-MOCK-1234</em></td>
+                        <td><span style="color: var(--success-color); font-weight:700;"><i class="fas fa-check-circle"></i> Success</span></td>
+                        <td><code style="background: rgba(0,0,0,0.05); padding: 4px 8px; border-radius: 4px; font-size:0.85rem;">10.0.4.12</code></td>
+                    </tr>
+                    <tr>
+                        <td><span class="date-badge" style="background: rgba(0,0,0,0.05); color: var(--text-heading);">15 mins ago</span></td>
+                        <td><strong>System Auto-Sync</strong></td>
+                        <td>Encrypted Backup to Cloud Storage</td>
+                        <td><span style="color: var(--success-color); font-weight:700;"><i class="fas fa-check-circle"></i> Success</span></td>
+                        <td><code style="background: rgba(0,0,0,0.05); padding: 4px 8px; border-radius: 4px; font-size:0.85rem;">Internal</code></td>
+                    </tr>
+                    <tr>
+                        <td><span class="date-badge" style="background: rgba(0,0,0,0.05); color: var(--text-heading);">1 hour ago</span></td>
+                        <td><strong>Unknown User</strong></td>
+                        <td>Failed Login Attempt (Doctor Portal)</td>
+                        <td><span style="color: var(--danger-color); font-weight:700;"><i class="fas fa-times-circle"></i> Blocked</span></td>
+                        <td><code style="background: rgba(0,0,0,0.05); padding: 4px 8px; border-radius: 4px; font-size:0.85rem; color:var(--danger-color);">45.22.19.112</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</main>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    function approveDoc(id) {
+        alert("Action: Doctor " + id + " has been successfully verified and granted portal access.");
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const ctx = document.getElementById('adminGrowthChart');
+        if (ctx) {
+            const chartCtx = ctx.getContext('2d');
+            
+            const gradPatient = chartCtx.createLinearGradient(0, 0, 0, 350);
+            gradPatient.addColorStop(0, 'rgba(37, 99, 235, 0.4)');
+            gradPatient.addColorStop(1, 'rgba(37, 99, 235, 0.0)');
+            
+            const gradDoctor = chartCtx.createLinearGradient(0, 0, 0, 350);
+            gradDoctor.addColorStop(0, 'rgba(16, 185, 129, 0.4)');
+            gradDoctor.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [
+                        {
+                            label: 'New Patients',
+                            data: [1200, 1900, 2500, 3200, 4100, 5000],
+                            borderColor: '#2563eb',
+                            backgroundColor: gradPatient,
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#2563eb',
+                            pointBorderColor: 'white',
+                            pointBorderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        },
+                        {
+                            label: 'New Doctors',
+                            data: [50, 80, 110, 150, 200, 250],
+                            borderColor: '#10b981',
+                            backgroundColor: gradDoctor,
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#10b981',
+                            pointBorderColor: 'white',
+                            pointBorderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 2000, easing: 'easeOutQuart' },
+                    plugins: {
+                        legend: { position: 'top', align: 'end', labels: { font: { family: 'Poppins', size: 12, weight: 500 }, usePointStyle: true, boxWidth: 8, padding: 20 } },
+                        tooltip: { backgroundColor: 'rgba(15, 23, 42, 0.95)', titleFont: { family: 'Outfit', size: 14 }, bodyFont: { family: 'Poppins', size: 13 }, padding: 12, cornerRadius: 8, displayColors: true }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)', drawBorder: false }, ticks: { font: { family: 'Poppins', size: 11 } } },
+                        x: { grid: { display: false, drawBorder: false }, ticks: { font: { family: 'Poppins', size: 12 } } }
+                    },
+                    interaction: { mode: 'index', intersect: false }
+                }
+            });
+        }
+
+        const pieCtx = document.getElementById('demographicsChart');
+        if (pieCtx) {
+            new Chart(pieCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Adults (18-60)', 'Seniors (60+)', 'Minors (0-17)'],
+                    datasets: [{
+                        data: [55, 30, 15],
+                        backgroundColor: ['#2563eb', '#10b981', '#f59e0b'],
+                        borderWidth: 0,
+                        hoverOffset: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'right', labels: { font: { family: 'Poppins', size: 11 }, usePointStyle: true, boxWidth: 6 } },
+                        tooltip: { backgroundColor: 'rgba(15, 23, 42, 0.95)' }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

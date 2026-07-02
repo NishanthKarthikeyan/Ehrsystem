@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+
+{% block title %}Book Appointment - Patient Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --glass-panel: rgba(255, 255, 255, 0.85);
+        --glass-border: rgba(255, 255, 255, 0.4);
+        --card-radius: 20px;
+    }
+    body.dark-mode {
+        --glass-panel: rgba(30, 41, 59, 0.85);
+        --glass-border: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Progress Tracker */
+    .booking-progress {
+        display: flex; justify-content: space-between; position: relative; margin: 0 auto 40px; max-width: 800px;
+    }
+    .booking-progress::before {
+        content: ''; position: absolute; top: 50%; left: 0; width: 100%; height: 4px; background: rgba(0,0,0,0.1); transform: translateY(-50%); z-index: 1; border-radius: 2px;
+    }
+    body.dark-mode .booking-progress::before { background: rgba(255,255,255,0.1); }
+    
+    .progress-step {
+        width: 40px; height: 40px; border-radius: 50%; background: var(--glass-panel); border: 4px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--text-color-light); z-index: 2; position: relative; transition: 0.4s;
+    }
+    .progress-step.active { border-color: var(--primary-color); background: var(--primary-color); color: white; box-shadow: 0 0 15px rgba(37,99,235,0.4); }
+    .progress-step.completed { border-color: var(--success-color); background: var(--success-color); color: white; }
+
+    /* Wizard Steps Container */
+    .wizard-container {
+        background: var(--glass-panel); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: var(--card-radius); padding: 40px; box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.05); position: relative; overflow: hidden; min-height: 450px;
+    }
+    .wizard-step { display: none; animation: slideIn 0.5s ease forwards; }
+    .wizard-step.active { display: block; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+    .step-title { font-family: 'Outfit'; font-size: 1.8rem; color: var(--text-heading); margin-bottom: 25px; display: flex; align-items: center; gap: 10px; }
+    .step-title i { color: var(--primary-color); }
+
+    /* Selection Cards (Specialty / Doctor) */
+    .selection-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+    .selection-card {
+        background: rgba(255,255,255,0.5); border: 2px solid var(--border-color); border-radius: 16px; padding: 25px 20px; text-align: center; cursor: pointer; transition: 0.3s;
+    }
+    body.dark-mode .selection-card { background: rgba(15,23,42,0.5); }
+    .selection-card:hover { transform: translateY(-5px); border-color: var(--secondary-light); box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+    .selection-card.selected {
+        border-color: var(--primary-color); background: rgba(37,99,235,0.05); box-shadow: 0 0 0 4px rgba(37,99,235,0.1);
+    }
+    .selection-icon { font-size: 2.5rem; color: var(--secondary-color); margin-bottom: 15px; }
+    .selection-title { font-weight: 700; font-family: 'Outfit'; color: var(--text-heading); margin-bottom: 5px; font-size: 1.1rem; }
+    .selection-subtitle { font-size: 0.85rem; color: var(--text-color-light); }
+
+    /* Time Slots */
+    .time-slot-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 15px; }
+    .time-slot {
+        background: transparent; border: 2px solid var(--border-color); padding: 10px 20px; border-radius: 50px; color: var(--text-heading); font-weight: 600; cursor: pointer; transition: 0.3s; flex: 1 1 calc(33% - 12px); text-align: center; font-size: 0.95rem;
+    }
+    .time-slot:hover { border-color: var(--primary-color); color: var(--primary-color); }
+    .time-slot.selected { background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white; border-color: transparent; box-shadow: 0 5px 15px rgba(37,99,235,0.3); }
+
+    /* Forms */
+    .premium-input {
+        width: 100%; padding: 15px 20px; background: rgba(255,255,255,0.6); border: 2px solid var(--border-color); border-radius: 12px; font-family: 'Poppins'; font-size: 1rem; color: var(--text-heading); transition: 0.3s; margin-bottom: 20px; outline: none;
+    }
+    body.dark-mode .premium-input { background: rgba(15,23,42,0.4); }
+    .premium-input:focus { border-color: var(--primary-color); background: white; box-shadow: 0 0 0 4px rgba(37,99,235,0.1); }
+    body.dark-mode .premium-input:focus { background: rgba(15,23,42,0.8); }
+
+    /* Action Buttons */
+    .wizard-actions { display: flex; justify-content: space-between; margin-top: 40px; border-top: 1px solid var(--border-color); padding-top: 25px; }
+    .btn-wizard {
+        padding: 12px 30px; border-radius: 12px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 10px; border: none; font-family: 'Poppins';
+    }
+    .btn-prev { background: rgba(0,0,0,0.05); color: var(--text-heading); }
+    body.dark-mode .btn-prev { background: rgba(255,255,255,0.1); color: white; }
+    .btn-prev:hover { background: rgba(0,0,0,0.1); transform: translateX(-3px); }
+    
+    .btn-next { background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white; box-shadow: 0 5px 15px rgba(37,99,235,0.3); }
+    .btn-next:hover { transform: translateX(3px); box-shadow: 0 8px 25px rgba(37,99,235,0.4); }
+    
+    .btn-next:disabled { background: #cbd5e1; box-shadow: none; cursor: not-allowed; transform: none; }
+    body.dark-mode .btn-next:disabled { background: #475569; color: #94a3b8; }
+
+    /* Summary Card */
+    .summary-card { background: rgba(37,99,235,0.03); border: 1px dashed var(--primary-color); border-radius: 15px; padding: 25px; margin-bottom: 20px; }
+    .summary-row { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(0,0,0,0.05); padding: 12px 0; }
+    body.dark-mode .summary-row { border-color: rgba(255,255,255,0.05); }
+    .summary-row:last-child { border: none; }
+    .summary-label { color: var(--text-color-light); font-weight: 500; }
+    .summary-value { color: var(--text-heading); font-weight: 700; text-align: right; }
+
+</style>
+
+<main class="container" style="max-width: 900px;">
+    
+    <div style="font-size: 0.9rem; color: var(--text-color-light); margin-bottom: 20px; text-align: center;">
+        <a href="{{ url_for('patient_dashboard') }}" style="color:var(--text-color-light); text-decoration:none;"><i class="fas fa-home"></i> / Dashboard</a> / Schedule Appointment
+    </div>
+
+    <!-- Progress Tracker -->
+    <div class="booking-progress">
+        <div class="progress-step active" id="dot-1">1</div>
+        <div class="progress-step" id="dot-2">2</div>
+        <div class="progress-step" id="dot-3">3</div>
+        <div class="progress-step" id="dot-4"><i class="fas fa-check"></i></div>
+    </div>
+
+    <form id="booking-form" action="{{ url_for('patient_appointment_book') }}" method="POST">
+        <div class="wizard-container">
+            
+            <!-- STEP 1: Department Selection -->
+            <div class="wizard-step active" id="step-1">
+                <h2 class="step-title"><i class="fas fa-stethoscope"></i> Select Department</h2>
+                <input type="hidden" name="department" id="input-department" required>
+                
+                <div class="selection-grid">
+                    <div class="selection-card dept-card" onclick="selectDept(this, 'General Medicine')">
+                        <i class="fas fa-user-md selection-icon"></i>
+                        <div class="selection-title">General Medicine</div>
+                        <div class="selection-subtitle">Fever, Checkups, Routine</div>
+                    </div>
+                    <div class="selection-card dept-card" onclick="selectDept(this, 'Cardiology')">
+                        <i class="fas fa-heartbeat selection-icon" style="color:var(--danger-color)"></i>
+                        <div class="selection-title">Cardiology</div>
+                        <div class="selection-subtitle">Heart & BP issues</div>
+                    </div>
+                    <div class="selection-card dept-card" onclick="selectDept(this, 'Pediatrics')">
+                        <i class="fas fa-child selection-icon" style="color:var(--accent-color)"></i>
+                        <div class="selection-title">Pediatrics</div>
+                        <div class="selection-subtitle">Child & Infant Care</div>
+                    </div>
+                    <div class="selection-card dept-card" onclick="selectDept(this, 'Orthopedics')">
+                        <i class="fas fa-bone selection-icon"></i>
+                        <div class="selection-title">Orthopedics</div>
+                        <div class="selection-subtitle">Bone & Joint Care</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: Date & Time -->
+            <div class="wizard-step" id="step-2">
+                <h2 class="step-title"><i class="far fa-calendar-alt"></i> Schedule Date & Time</h2>
+                
+                <label style="font-weight: 600; margin-bottom:10px; display:block; color:var(--text-heading);">Select Date</label>
+                <input type="date" id="appointment-date" name="appointment-date" class="premium-input" onchange="checkStep2()" required>
+                
+                <label style="font-weight: 600; margin-top:10px; margin-bottom:10px; display:block; color:var(--text-heading);">Select Time Slot</label>
+                <input type="hidden" name="appointment-time" id="input-time" required>
+                <div class="time-slot-grid">
+                    <div class="time-slot" onclick="selectTime(this, '09:00 AM')">09:00 AM</div>
+                    <div class="time-slot" onclick="selectTime(this, '09:30 AM')">09:30 AM</div>
+                    <div class="time-slot" onclick="selectTime(this, '10:00 AM')">10:00 AM</div>
+                    <div class="time-slot" onclick="selectTime(this, '11:00 AM')">11:00 AM</div>
+                    <div class="time-slot" onclick="selectTime(this, '02:00 PM')">02:00 PM</div>
+                    <div class="time-slot" onclick="selectTime(this, '04:30 PM')">04:30 PM</div>
+                </div>
+            </div>
+
+            <!-- STEP 3: Patient Details -->
+            <div class="wizard-step" id="step-3">
+                <h2 class="step-title"><i class="fas fa-clipboard-list"></i> Patient Details</h2>
+                
+                <label style="font-weight: 600; margin-bottom:10px; display:block; color:var(--text-heading);">Primary Reason for Visit</label>
+                <textarea name="reason" id="reason" class="premium-input" rows="4" placeholder="Briefly describe your symptoms (e.g., High fever for 3 days, Chest pain)..." onkeyup="checkStep3()" required></textarea>
+                
+                <label style="font-weight: 600; margin-bottom:10px; display:block; color:var(--text-heading);">Patient Reference</label>
+                <input type="text" class="premium-input" value="{{ patient.name }} ({{ patient.ehr_id }})" disabled style="opacity: 0.7; cursor: not-allowed;">
+                <p style="font-size: 0.85rem; color: var(--text-color-light); margin-top: -10px;"><i class="fas fa-lock"></i> Your medical profile is securely attached to this appointment request.</p>
+            </div>
+
+            <!-- STEP 4: Summary -->
+            <div class="wizard-step" id="step-4">
+                <h2 class="step-title"><i class="fas fa-check-circle" style="color:var(--success-color)"></i> Confirm Booking</h2>
+                
+                <div class="summary-card">
+                    <div class="summary-row">
+                        <span class="summary-label">Patient Name</span>
+                        <span class="summary-value">{{ patient.name }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Department</span>
+                        <span class="summary-value" id="sum-dept">...</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Date & Time</span>
+                        <span class="summary-value" id="sum-datetime">...</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Hospital Location</span>
+                        <span class="summary-value">Government General Hospital</span>
+                    </div>
+                </div>
+                
+                <p style="text-align: center; color: var(--text-color-light); font-size: 0.9rem;">By confirming, you agree to receive SMS notifications regarding this appointment.</p>
+            </div>
+
+            <!-- Global Action Buttons -->
+            <div class="wizard-actions">
+                <button type="button" class="btn-wizard btn-prev" id="btn-prev" onclick="prevStep()" style="visibility: hidden;"><i class="fas fa-arrow-left"></i> Back</button>
+                <button type="button" class="btn-wizard btn-next" id="btn-next" onclick="nextStep()" disabled>Continue <i class="fas fa-arrow-right"></i></button>
+                <button type="submit" class="btn-wizard btn-next" id="btn-submit" style="display: none; background: linear-gradient(135deg, var(--success-color), #059669);"><i class="fas fa-check-double"></i> Confirm Booking</button>
+            </div>
+            
+        </div>
+    </form>
+</main>
+
+<script>
+    let currentStep = 1;
+    const totalSteps = 4;
+
+    // Initialize Date constraints
+    document.addEventListener('DOMContentLoaded', () => {
+        const dateInput = document.getElementById('appointment-date');
+        if (dateInput) {
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.setAttribute('min', today);
+        }
+    });
+
+    // Handle Department Selection
+    function selectDept(card, deptName) {
+        document.querySelectorAll('.dept-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        document.getElementById('input-department').value = deptName;
+        document.getElementById('sum-dept').innerText = deptName;
+        validateStep1();
+    }
+    function validateStep1() {
+        document.getElementById('btn-next').disabled = (document.getElementById('input-department').value === "");
+    }
+
+    // Handle Time Selection
+    function selectTime(btn, timeString) {
+        document.querySelectorAll('.time-slot').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        document.getElementById('input-time').value = timeString;
+        checkStep2();
+    }
+    function checkStep2() {
+        const dateVal = document.getElementById('appointment-date').value;
+        const timeVal = document.getElementById('input-time').value;
+        if(dateVal && timeVal) {
+            document.getElementById('btn-next').disabled = false;
+            // Format for summary
+            const dateObj = new Date(dateVal);
+            document.getElementById('sum-datetime').innerText = dateObj.toLocaleDateString('en-GB') + ' at ' + timeVal;
+        } else {
+            document.getElementById('btn-next').disabled = true;
+        }
+    }
+
+    // Handle Reason Text
+    function checkStep3() {
+        const reason = document.getElementById('reason').value.trim();
+        document.getElementById('btn-next').disabled = (reason.length < 5);
+    }
+
+    // Navigation Logic
+    function nextStep() {
+        if(currentStep < totalSteps) {
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            document.getElementById(`dot-${currentStep}`).classList.add('completed');
+            
+            currentStep++;
+            
+            document.getElementById(`step-${currentStep}`).classList.add('active');
+            document.getElementById(`dot-${currentStep}`).classList.add('active');
+            
+            updateButtons();
+        }
+    }
+
+    function prevStep() {
+        if(currentStep > 1) {
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            document.getElementById(`dot-${currentStep}`).classList.remove('active');
+            
+            currentStep--;
+            
+            document.getElementById(`step-${currentStep}`).classList.add('active');
+            document.getElementById(`dot-${currentStep}`).classList.remove('completed');
+            
+            updateButtons();
+        }
+    }
+
+    function updateButtons() {
+        // Prev button visibility
+        document.getElementById('btn-prev').style.visibility = (currentStep === 1) ? 'hidden' : 'visible';
+        
+        // Next vs Submit buttons
+        if (currentStep === totalSteps) {
+            document.getElementById('btn-next').style.display = 'none';
+            document.getElementById('btn-submit').style.display = 'inline-flex';
+        } else {
+            document.getElementById('btn-next').style.display = 'inline-flex';
+            document.getElementById('btn-submit').style.display = 'none';
+            
+            // Re-validate current step logic when moving backwards
+            if(currentStep === 1) validateStep1();
+            if(currentStep === 2) checkStep2();
+            if(currentStep === 3) checkStep3();
+        }
+    }
+</script>
+
+{% endblock %}

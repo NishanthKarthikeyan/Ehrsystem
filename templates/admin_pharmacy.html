@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pharmacy Inventory - Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <style>
+        :root { --glass-panel:rgba(255,255,255,0.65); --glass-border:rgba(255,255,255,0.4); }
+        body.dark-mode { --glass-panel:rgba(30,41,59,0.7); --glass-border:rgba(255,255,255,0.1); }
+        .premium-card { background:var(--glass-panel); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border:1px solid var(--glass-border); border-radius:20px; padding:25px; box-shadow:0 10px 30px rgba(0,0,0,0.05); }
+
+        .inv-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:15px; margin-bottom:28px; }
+        .inv-stat { background:var(--glass-panel); border:1px solid var(--glass-border); border-radius:16px; padding:20px; text-align:center; }
+        .inv-stat .val { font-family:'Outfit'; font-size:1.8rem; font-weight:700; }
+        .inv-stat .lbl { font-size:0.78rem; color:var(--text-color-light); font-weight:600; text-transform:uppercase; margin-top:3px; }
+
+        .pharm-table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+        .pharm-table th { padding:12px 14px; text-align:left; font-weight:700; color:var(--text-color-light); text-transform:uppercase; font-size:0.75rem; letter-spacing:0.5px; border-bottom:2px solid var(--border-color); }
+        .pharm-table td { padding:13px 14px; border-bottom:1px solid var(--glass-border); color:var(--text-heading); vertical-align:middle; }
+        .pharm-table tr:hover td { background:rgba(14,165,233,0.03); }
+
+        .stock-bar-wrap { width:100px; background:var(--border-color); border-radius:10px; height:8px; overflow:hidden; }
+        .stock-bar-fill { height:100%; border-radius:10px; transition:width 0.5s ease; }
+
+        .exp-badge { padding:3px 10px; border-radius:20px; font-size:0.72rem; font-weight:700; }
+        .exp-ok { background:rgba(16,185,129,0.1); color:#10b981; }
+        .exp-soon { background:rgba(245,158,11,0.1); color:#f59e0b; }
+        .exp-danger { background:rgba(239,68,68,0.1); color:#ef4444; }
+
+        .low-alert { background:rgba(239,68,68,0.06); border-left:4px solid #ef4444; border-radius:0 12px 12px 0; padding:12px 16px; margin-bottom:10px; display:flex; align-items:center; gap:12px; font-size:0.88rem; }
+
+        .search-bar { display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; }
+        .search-bar input { flex:1; padding:10px 16px; border-radius:10px; border:1.5px solid var(--border-color); background:rgba(255,255,255,0.5); font-family:'Poppins'; font-size:0.9rem; outline:none; transition:0.2s; }
+        body.dark-mode .search-bar input { background:rgba(15,23,42,0.5); border-color:rgba(255,255,255,0.1); color:white; }
+        .search-bar input:focus { border-color:#0ea5e9; }
+        .search-bar select { padding:10px 14px; border-radius:10px; border:1.5px solid var(--border-color); background:rgba(255,255,255,0.5); font-family:'Poppins'; font-size:0.9rem; outline:none; cursor:pointer; }
+        body.dark-mode .search-bar select { background:rgba(15,23,42,0.5); border-color:rgba(255,255,255,0.1); color:white; }
+    </style>
+</head>
+<body>
+    {% include '_header.html' %}
+    <main class="container">
+        <div style="font-size:0.9rem;color:var(--text-color-light);margin-bottom:20px;">
+            <a href="{{ url_for('admin_dashboard') }}" style="color:var(--text-color-light);text-decoration:none;"><i class="fas fa-home"></i></a> / Admin Dashboard / Pharmacy Inventory
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:25px;">
+            <div>
+                <h1 style="font-family:'Outfit';font-size:2rem;background:linear-gradient(135deg,#0ea5e9,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:5px;">Pharmacy &amp; Inventory</h1>
+                <p style="color:var(--text-color-light);">Track medicines, stock levels, expiry dates and low-stock alerts across all hospital pharmacies.</p>
+            </div>
+            <button onclick="alert('Add medicine form coming soon — connects to Firebase inventory collection.')" style="padding:12px 24px;background:linear-gradient(135deg,#0ea5e9,#0284c7);color:white;border:none;border-radius:30px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 8px 20px rgba(14,165,233,0.3);">
+                <i class="fas fa-plus"></i> Add Medicine
+            </button>
+        </div>
+
+        <!-- Stats -->
+        <div class="inv-stats">
+            <div class="inv-stat"><div class="val" style="color:#0ea5e9;">248</div><div class="lbl">Total SKUs</div></div>
+            <div class="inv-stat"><div class="val" style="color:#10b981;">201</div><div class="lbl">Well Stocked</div></div>
+            <div class="inv-stat"><div class="val" style="color:#f59e0b;">32</div><div class="lbl">Low Stock</div></div>
+            <div class="inv-stat"><div class="val" style="color:#ef4444;">15</div><div class="lbl">Out of Stock</div></div>
+            <div class="inv-stat"><div class="val" style="color:#8b5cf6;">28</div><div class="lbl">Expiring &lt;90d</div></div>
+        </div>
+
+        <!-- Low Stock Alerts -->
+        <div class="premium-card" style="margin-bottom:24px;">
+            <h3 style="font-family:'Outfit';font-size:1.2rem;margin-bottom:18px;display:flex;align-items:center;gap:10px;">
+                <i class="fas fa-exclamation-triangle" style="color:#ef4444;animation:pulse 2s infinite;"></i> Critical Low-Stock Alerts
+            </h3>
+            <div class="low-alert">
+                <div style="width:40px;height:40px;border-radius:10px;background:rgba(239,68,68,0.1);color:#ef4444;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-pills"></i></div>
+                <div style="flex:1;"><strong>Amlodipine 5mg Tablets</strong> — Only <strong style="color:#ef4444;">12 strips</strong> remaining. Reorder immediately.</div>
+                <button style="padding:6px 14px;background:#ef4444;color:white;border:none;border-radius:8px;font-size:0.8rem;font-weight:700;cursor:pointer;">Reorder</button>
+            </div>
+            <div class="low-alert">
+                <div style="width:40px;height:40px;border-radius:10px;background:rgba(239,68,68,0.1);color:#ef4444;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-syringe"></i></div>
+                <div style="flex:1;"><strong>Insulin Glargine 100IU/mL</strong> — Only <strong style="color:#ef4444;">5 vials</strong> remaining. Critical shortage.</div>
+                <button style="padding:6px 14px;background:#ef4444;color:white;border:none;border-radius:8px;font-size:0.8rem;font-weight:700;cursor:pointer;">Reorder</button>
+            </div>
+            <div class="low-alert" style="background:rgba(245,158,11,0.06);border-color:#f59e0b;">
+                <div style="width:40px;height:40px;border-radius:10px;background:rgba(245,158,11,0.1);color:#f59e0b;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-tablets"></i></div>
+                <div style="flex:1;"><strong>Paracetamol 500mg Strip</strong> — <strong style="color:#f59e0b;">45 strips</strong> left. Reorder within this week.</div>
+                <button style="padding:6px 14px;background:#f59e0b;color:white;border:none;border-radius:8px;font-size:0.8rem;font-weight:700;cursor:pointer;">Reorder</button>
+            </div>
+        </div>
+
+        <!-- Inventory Table -->
+        <div class="premium-card" style="overflow-x:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
+                <h3 style="font-family:'Outfit';font-size:1.2rem;display:flex;align-items:center;gap:10px;">
+                    <i class="fas fa-boxes" style="color:#0ea5e9;"></i> Medicine Inventory
+                </h3>
+            </div>
+            <div class="search-bar">
+                <input type="text" placeholder="Search medicine name..." oninput="filterMeds(this.value)">
+                <select onchange="filterMeds(document.querySelector('.search-bar input').value)">
+                    <option>All Categories</option>
+                    <option>Antibiotics</option>
+                    <option>Cardiac</option>
+                    <option>Diabetes</option>
+                    <option>Analgesics</option>
+                </select>
+            </div>
+            <table class="pharm-table" id="pharm-table">
+                <thead>
+                    <tr>
+                        <th>Medicine</th><th>Category</th><th>Stock</th><th>Stock Level</th><th>Unit Cost</th><th>Expiry</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="pharm-body">
+                    <tr data-name="Metformin 500mg">
+                        <td><strong>Metformin 500mg</strong><div style="font-size:0.78rem;color:var(--text-color-light);">Tablets • 10/strip</div></td>
+                        <td><span style="padding:3px 10px;border-radius:10px;background:rgba(14,165,233,0.1);color:#0ea5e9;font-size:0.78rem;font-weight:600;">Diabetes</span></td>
+                        <td><strong>320 strips</strong></td>
+                        <td><div class="stock-bar-wrap"><div class="stock-bar-fill" style="width:85%;background:#10b981;"></div></div><div style="font-size:0.72rem;color:#10b981;margin-top:3px;">Good</div></td>
+                        <td>₹22 / strip</td>
+                        <td><span class="exp-badge exp-ok">Mar 2027</span></td>
+                        <td><button class="btn-sm btn-inv" style="background:rgba(14,165,233,0.1);color:#0ea5e9;border:1px solid rgba(14,165,233,0.2);border-radius:8px;font-size:0.8rem;font-weight:600;cursor:pointer;padding:6px 12px;"><i class="fas fa-edit"></i> Edit</button></td>
+                    </tr>
+                    <tr data-name="Amlodipine 5mg">
+                        <td><strong>Amlodipine 5mg</strong><div style="font-size:0.78rem;color:var(--text-color-light);">Tablets • 10/strip</div></td>
+                        <td><span style="padding:3px 10px;border-radius:10px;background:rgba(239,68,68,0.1);color:#ef4444;font-size:0.78rem;font-weight:600;">Cardiac</span></td>
+                        <td><strong style="color:#ef4444;">12 strips</strong></td>
+                        <td><div class="stock-bar-wrap"><div class="stock-bar-fill" style="width:8%;background:#ef4444;"></div></div><div style="font-size:0.72rem;color:#ef4444;margin-top:3px;">Critical</div></td>
+                        <td>₹45 / strip</td>
+                        <td><span class="exp-badge exp-soon">Sep 2026</span></td>
+                        <td><button onclick="alert('Reorder request sent to Central Medical Store.')" style="padding:6px 12px;background:rgba(239,68,68,0.1);color:#ef4444;border:1px solid rgba(239,68,68,0.2);border-radius:8px;font-size:0.8rem;font-weight:600;cursor:pointer;"><i class="fas fa-shopping-cart"></i> Reorder</button></td>
+                    </tr>
+                    <tr data-name="Paracetamol 500mg">
+                        <td><strong>Paracetamol 500mg</strong><div style="font-size:0.78rem;color:var(--text-color-light);">Tablets • 10/strip</div></td>
+                        <td><span style="padding:3px 10px;border-radius:10px;background:rgba(245,158,11,0.1);color:#f59e0b;font-size:0.78rem;font-weight:600;">Analgesics</span></td>
+                        <td><strong style="color:#f59e0b;">45 strips</strong></td>
+                        <td><div class="stock-bar-wrap"><div class="stock-bar-fill" style="width:22%;background:#f59e0b;"></div></div><div style="font-size:0.72rem;color:#f59e0b;margin-top:3px;">Low</div></td>
+                        <td>₹12 / strip</td>
+                        <td><span class="exp-badge exp-ok">Dec 2026</span></td>
+                        <td><button style="padding:6px 12px;background:rgba(14,165,233,0.1);color:#0ea5e9;border:1px solid rgba(14,165,233,0.2);border-radius:8px;font-size:0.8rem;font-weight:600;cursor:pointer;"><i class="fas fa-edit"></i> Edit</button></td>
+                    </tr>
+                    <tr data-name="Amoxicillin 500mg">
+                        <td><strong>Amoxicillin 500mg</strong><div style="font-size:0.78rem;color:var(--text-color-light);">Capsules • 10/pack</div></td>
+                        <td><span style="padding:3px 10px;border-radius:10px;background:rgba(139,92,246,0.1);color:#8b5cf6;font-size:0.78rem;font-weight:600;">Antibiotics</span></td>
+                        <td><strong>180 packs</strong></td>
+                        <td><div class="stock-bar-wrap"><div class="stock-bar-fill" style="width:72%;background:#8b5cf6;"></div></div><div style="font-size:0.72rem;color:#8b5cf6;margin-top:3px;">Adequate</div></td>
+                        <td>₹65 / pack</td>
+                        <td><span class="exp-badge exp-danger">Aug 2026</span></td>
+                        <td><button style="padding:6px 12px;background:rgba(14,165,233,0.1);color:#0ea5e9;border:1px solid rgba(14,165,233,0.2);border-radius:8px;font-size:0.8rem;font-weight:600;cursor:pointer;"><i class="fas fa-edit"></i> Edit</button></td>
+                    </tr>
+                    <tr data-name="Atorvastatin 10mg">
+                        <td><strong>Atorvastatin 10mg</strong><div style="font-size:0.78rem;color:var(--text-color-light);">Tablets • 10/strip</div></td>
+                        <td><span style="padding:3px 10px;border-radius:10px;background:rgba(239,68,68,0.1);color:#ef4444;font-size:0.78rem;font-weight:600;">Cardiac</span></td>
+                        <td><strong>290 strips</strong></td>
+                        <td><div class="stock-bar-wrap"><div class="stock-bar-fill" style="width:90%;background:#10b981;"></div></div><div style="font-size:0.72rem;color:#10b981;margin-top:3px;">Good</div></td>
+                        <td>₹38 / strip</td>
+                        <td><span class="exp-badge exp-ok">Jan 2028</span></td>
+                        <td><button style="padding:6px 12px;background:rgba(14,165,233,0.1);color:#0ea5e9;border:1px solid rgba(14,165,233,0.2);border-radius:8px;font-size:0.8rem;font-weight:600;cursor:pointer;"><i class="fas fa-edit"></i> Edit</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+    {% include 'global_features.html' %}
+    <script>
+        function filterMeds(q) {
+            const rows = document.querySelectorAll('#pharm-body tr');
+            rows.forEach(r => {
+                r.style.display = r.dataset.name?.toLowerCase().includes(q.toLowerCase()) ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>

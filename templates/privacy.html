@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy Policy - EHR Management System</title>
+    
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <!-- Embedded CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <style>
+        .policy-container {
+            max-width: 900px;
+            margin: 50px auto;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        body.dark-mode .policy-container {
+            background: rgba(30, 41, 59, 0.85);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        .policy-container h2 {
+            font-family: 'Outfit';
+            color: var(--primary-color);
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+        body.dark-mode .policy-container h2 { color: #60a5fa; }
+        .policy-container p {
+            color: var(--text-color-light);
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+        .policy-container ul {
+            color: var(--text-color-light);
+            line-height: 1.8;
+            margin-bottom: 20px;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    {% include '_header.html' %}
+
+    <div class="page-header-card" style="background: linear-gradient(135deg, #0f172a 0%, #334155 100%);">
+        <div class="page-header-inner">
+            <div class="page-header-icon"><i class="fas fa-shield-alt"></i></div>
+            <div class="page-header-text">
+                <div class="page-header-breadcrumb">
+                    <a href="{{ url_for('home') }}">Home</a>
+                    <i class="fas fa-chevron-right"></i>
+                    <span>Privacy Policy</span>
+                </div>
+                <h1>Privacy <span>Policy</span></h1>
+                <p>We are committed to protecting your personal health information.</p>
+            </div>
+        </div>
+    </div>
+
+    <main class="container">
+        <div class="policy-container">
+            <h2>1. Information We Collect</h2>
+            <p>We collect information that you provide directly to us when you register for an account, book an appointment, or fill out health forms. This includes personal identifiers (Aadhaar, name, email) and protected health information (medical history, vitals).</p>
+            
+            <h2>2. How We Use Your Information</h2>
+            <p>Your health data is strictly used for clinical purposes. It is shared only with verified medical professionals operating within the Tamil Nadu Health Network when you seek treatment.</p>
+            
+            <h2>3. Data Security & Encryption</h2>
+            <p>All data is encrypted in transit and at rest using AES-256 standards. Our database is strictly hosted on government-approved servers with continuous threat monitoring.</p>
+            
+            <h2>4. Your Rights</h2>
+            <ul>
+                <li>You have the right to request access to your health records at any time.</li>
+                <li>You have the right to revoke doctor access to your files.</li>
+                <li>You can request deletion of non-clinical personal data, subject to government retention laws.</li>
+            </ul>
+
+            <p style="margin-top: 40px; font-size: 0.9rem;"><strong>Last Updated:</strong> July 1, 2026<br>For any privacy concerns, contact our Data Protection Officer at privacy@tngovehr.in</p>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-about">
+                <div class="footer-logo">
+                    <img src="{{ url_for('static', filename='img/tn_logo.svg') }}" alt="Tamil Nadu Government Logo" />
+                    <h3>Government of Tamil Nadu</h3>
+                </div>
+                <p>Providing accessible and secure healthcare solutions for all citizens through innovative technology.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('home') }}">Home</a></li>
+                    <li><a href="{{ url_for('about') }}">About </a></li>
+                    <li><a href="{{ url_for('patient_login') }}">Patient Login</a></li>
+                    <li><a href="{{ url_for('doctor_login') }}">Doctor Login</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="{{ url_for('support_page') }}#faq">FAQs</a></li>
+                    <li><a href="{{ url_for('support_page') }}">Help Center</a></li>
+                    <li><a href="{{ url_for('privacy_page') }}">Privacy Policy</a></li>
+                    <li><a href="{{ url_for('terms_page') }}">Terms of Service</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Contact</h4>
+                <ul>
+                    <li><i class="fas fa-phone"></i> +91 9876543210</li>
+                    <li><i class="fas fa-envelope"></i> ehrsystem2k25@gmail.com</li>
+                    <li><i class="fas fa-map-marker-alt"></i> Health Department, Chennai</li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            &copy; 2026 Government of Tamil Nadu. All Rights Reserved.
+        </div>
+    </footer>
+
+    {% include 'global_features.html' %}
+</body>
+</html>

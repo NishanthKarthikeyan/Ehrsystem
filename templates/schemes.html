@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Health Schemes - EHR Management System</title>
+    
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <!-- Embedded CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+    {% include '_header.html' %}
+
+
+    <!-- Page Header Banner -->
+    <div class="page-header-card" style="background: linear-gradient(135deg, #064e3b 0%, #065f46 45%, #059669 100%);">
+        <div class="page-header-inner">
+            <div class="page-header-icon"><i class="fas fa-hand-holding-heart"></i></div>
+            <div class="page-header-text">
+                <div class="page-header-breadcrumb">
+                    <a href="{{ url_for('home') }}">Home</a>
+                    <i class="fas fa-chevron-right"></i>
+                    <span>Schemes</span>
+                </div>
+                <h1>Health & Welfare <span>Schemes</span></h1>
+                <p>Explore all government-sponsored health schemes for Tamil Nadu citizens — eligibility, benefits, and how to apply.</p>
+                <div class="page-header-badge"><i class="fas fa-certificate"></i> 6 Major Schemes Available</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Content Starts Here -->
+    <main class="container">
+        
+        <div class="schemes-page">
+            <h1 class="section-title">Health and Welfare Schemes</h1>
+            <p class="section-subtitle">A detailed overview of major health schemes and their requirements, organized by category.</p>
+
+            <div class="schemes-layout-container">
+                <div class="schemes-layout">
+                    <div class="schemes-sidebar">
+                        <h3>Scheme Categories</h3>
+                        <div id="scheme-titles" class="schemes-sidebar-grid">
+                            <div class="scheme-card active" onclick="showScheme('cmchis', this)">CMCHIS</div>
+                            <div class="scheme-card" onclick="showScheme('nhis', this)">NHIS for Govt. Employees</div>
+                            <div class="scheme-card" onclick="showScheme('mrmbs', this)">Dr. Muthulakshmi Reddy Maternity</div>
+                            <div class="scheme-card" onclick="showScheme('jsy', this)">Janani Suraksha Yojana (JSY)</div>
+                            <div class="scheme-card" onclick="showScheme('rbsk', this)">Rashtriya Bal Swasthya Karyakram</div>
+                            <div class="scheme-card" onclick="showScheme('mtm', this)">Makkalai Thedi Maruthuvam</div>
+                        </div>
+                    </div>
+                    <div class="schemes-content">
+                        
+                        <div class="scheme-item" id="cmchis">
+                            <h3>Chief Minister's Comprehensive Health Insurance Scheme (CMCHIS)</h3>
+                            <p>Provides quality health care to eligible families through a network of empanelled government and private hospitals.</p>
+                            <h4><b>Key Features:</b></h4>
+                            <ul>
+                                <li>Provides <b>cashless treatment up to ₹5 lakh</b> per family per year.</li>
+                                <li>Covers 1,090 medical procedures and 8 specialized procedures.</li>
+                                <li>Includes coverage for diagnostic tests and post-hospitalization care.</li>
+                            </ul>
+                            <h4><b>Eligibility:</b></h4>
+                            <ul>
+                                <li>Annual family income should be less than <b>₹1,20,000</b>.</li>
+                                <li>Valid Ration Card and Aadhaar Card.</li>
+                                <li>Income Certificate from the Village Administrative Officer (VAO).</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="scheme-item" id="nhis">
+                            <h3>New Health Insurance Scheme (NHIS) for Government Employees</h3>
+                            <p>A dedicated health insurance program for all serving and retired Tamil Nadu government employees and their families.</p>
+                            <h4><b>Key Features:</b></h4>
+                            <ul>
+                                <li>Covers hospitalization expenses up to <b>₹7.5 lakh per family every 4 years</b>.</li>
+                                <li>Provides an additional <b>₹10 lakh for specific critical illnesses</b>.</li>
+                                <li>Cashless treatment is available at over 1,500 empanelled hospitals.</li>
+                            </ul>
+                            <h4><b>Eligibility:</b></h4>
+                            <ul>
+                                <li>Must be a serving Tamil Nadu government employee or a pensioner.</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="scheme-item" id="mrmbs">
+                            <h3>Dr. Muthulakshmi Reddy Maternity Benefit Scheme (MRMBS)</h3>
+                            <p>Aims to reduce maternal and infant mortality by providing financial support to pregnant women.</p>
+                            <h4><b>Key Features:</b></h4>
+                            <ul>
+                                <li>Provides financial assistance of <b>₹18,000 to pregnant women in 5 installments</b>.</li>
+                                <li>Part of the assistance is provided as a nutrition kit.</li>
+                            </ul>
+                            <h4><b>Eligibility:</b></h4>
+                            <ul>
+                                <li>Pregnant woman with a valid pregnancy registration (PICME number).</li>
+                                <li>Applies to the <b>first two deliveries only</b>.</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="scheme-item" id="jsy">
+                            <h3>Janani Suraksha Yojana (JSY)</h3>
+                            <p>A national scheme to promote safe motherhood by encouraging institutional deliveries.</p>
+                            <h4><b>Key Features:</b></h4>
+                            <ul>
+                                <li>Provides a cash incentive for women who give birth in a public health facility.</li>
+                                <li>Ensures completely free and cashless services to all pregnant women and sick newborns.</li>
+                            </ul>
+                            <h4><b>Eligibility:</b></h4>
+                            <ul>
+                                <li>Primarily for women from Below Poverty Line (BPL) families.</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="scheme-item" id="rbsk">
+                            <h3>Rashtriya Bal Swasthya Karyakram (RBSK)</h3>
+                            <p>Focuses on improving the health of children from birth to 18 years by providing early detection and management of health conditions.</p>
+                            <h4><b>Key Features:</b></h4>
+                            <ul>
+                                <li>Provides free screening for <b>4 D's: Defects at birth, Deficiencies, Diseases, and Developmental delays</b>.</li>
+                                <li>Children diagnosed are provided free treatment, including surgeries.</li>
+                            </ul>
+                             <h4><b>Eligibility:</b></h4>
+                            <ul>
+                                <li>Child must be between <b>0 and 18 years of age</b>.</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="scheme-item" id="mtm">
+                            <h3>`Makkalai Thedi Maruthuvam` (MTM)</h3>
+                            <p>This scheme is a proactive public health initiative that brings healthcare services directly to the doorstep of citizens, with a focus on non-communicable diseases (NCDs).</p>
+                            <h4><b>Key Features:</b></h4>
+                            <ul>
+                                <li>A team of healthcare workers visits homes to screen for hypertension, diabetes, and other NCDs.</li>
+                                <li>Free monthly supply of medicines is provided at the doorstep for diagnosed patients.</li>
+                                <li>Patients also receive physiotherapy and palliative care at home.</li>
+                            </ul>
+                            <h4><b>Eligibility:</b></h4>
+                            <ul>
+                                <li>Primarily for individuals diagnosed with NCDs or those at high risk, especially those <b>over 45 years old</b>.</li>
+                            </ul>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+    <!-- Page Content Ends Here -->
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-about">
+                <div class="footer-logo">
+                    <img src="{{ url_for('static', filename='img/tn_logo.svg') }}" alt="Tamil Nadu Government Logo" />
+                    <h3>Government of Tamil Nadu</h3>
+                </div>
+                <p>Providing accessible and secure healthcare solutions for all citizens through innovative technology.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('home') }}">Home</a></li>
+                    <li><a href="{{ url_for('about') }}">About </a></li>
+                    <li><a href="{{ url_for('patient_register') }}">Patient Registration</a></li>
+                    <li><a href="{{ url_for('doctor_login') }}">Doctor Login</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="support.html#faq">FAQs</a></li>
+                    <li><a href="{{ url_for('support_page') }}">Help Center</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Contact</h4>
+                <ul>
+                    <li><i class="fas fa-phone"></i> +91 9876543210</li>
+                    <li><i class="fas fa-envelope"></i> ehrsystem2k25@gmail.com</li>
+                    <li><i class="fas fa-map-marker-alt"></i> Health Department, Chennai</li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            &copy; 2025 Government of Tamil Nadu. All Rights Reserved.
+        </div>
+    </footer>
+
+    <!-- Embedded JS for mobile menu -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Mobile Menu Toggle
+            const menuToggle = document.querySelector('.mobile-menu-toggle');
+            const headerRight = document.querySelector('.header-right');
+
+            if (menuToggle && headerRight) {
+                menuToggle.addEventListener('click', () => {
+                    headerRight.classList.toggle('is-open');
+                    const icon = menuToggle.querySelector('i');
+                    icon.classList.toggle('fa-bars');
+                    icon.classList.toggle('fa-times');
+                });
+            }
+            
+            // --- Scheme Page Specific JS ---
+            
+            // Show CMCHIS by default on page load
+            const defaultScheme = document.getElementById('cmchis');
+            if (defaultScheme) {
+                defaultScheme.style.display = 'block';
+            }
+        });
+
+        // Scheme navigation functionality
+        function showScheme(schemeId, element) {
+            // Hide all scheme items
+            document.querySelectorAll('.scheme-item').forEach(item => {
+                item.style.display = 'none';
+            });
+            
+            // Show selected scheme
+            const selectedScheme = document.getElementById(schemeId);
+            if (selectedScheme) {
+                selectedScheme.style.display = 'block';
+            }
+            
+            // Update active card
+            document.querySelectorAll('.scheme-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            if (element) {
+                element.classList.add('active');
+            }
+        }
+    </script>
+    {% include 'global_features.html' %}
+</body>
+</html>

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Doctor Dashboard - EHR Management</title>
+    
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Embedded CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <style>
+        /* Premium Doctor Dashboard Styles */
+        :root {
+            --glass-panel: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.4);
+        }
+        body.dark-mode {
+            --glass-panel: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        .doctor-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            margin-top: 20px;
+        }
+
+        @media(min-width: 1024px) {
+            .doctor-grid {
+                grid-template-columns: 2.5fr 1fr;
+            }
+        }
+
+        .premium-card {
+            background: var(--glass-panel);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .premium-card:hover {
+            box-shadow: 0 25px 45px -10px rgba(0, 0, 0, 0.08);
+        }
+
+        .welcome-section {
+            display: flex; justify-content: space-between; align-items: center;
+            background: linear-gradient(135deg, rgba(37,99,235,0.05), rgba(37,99,235,0.15));
+            border-radius: 24px; padding: 30px; border: 1px solid rgba(37,99,235,0.1);
+            margin-bottom: 24px;
+        }
+        body.dark-mode .welcome-section { background: linear-gradient(135deg, rgba(37,99,235,0.1), rgba(15,23,42,0.5)); border-color: rgba(37,99,235,0.2); }
+        .welcome-text h2 { font-size: 2.2rem; font-family: 'Outfit'; color: var(--primary-color); margin-bottom: 5px; }
+        body.dark-mode .welcome-text h2 { color: #f8fafc; }
+        .welcome-text p { color: var(--text-color-light); font-size: 1.05rem; }
+
+        /* High Priority Alerts */
+        .alert-card {
+            border-left: 6px solid var(--danger-color);
+            background: linear-gradient(90deg, rgba(239,68,68,0.08), transparent);
+        }
+        .alert-card h3 { color: var(--danger-color); display: flex; align-items: center; gap: 10px; font-family: 'Outfit'; font-size: 1.3rem; margin-bottom: 15px; }
+        .alert-card h3 i { animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.2); color: #dc2626; } 100% { transform: scale(1); } }
+        
+        .alert-item {
+            background: white; border-radius: 12px; padding: 15px;
+            display: flex; gap: 15px; align-items: flex-start;
+            border: 1px solid rgba(239,68,68,0.2); margin-bottom: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            transition: 0.3s;
+        }
+        body.dark-mode .alert-item { background: rgba(15,23,42,0.6); }
+        .alert-item:hover { transform: translateX(5px); box-shadow: 0 8px 15px rgba(239,68,68,0.1); }
+        .alert-icon {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: rgba(239,68,68,0.1); color: var(--danger-color);
+            display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;
+        }
+        
+        /* Interactive Search */
+        .search-area { position: relative; margin-top: 20px; }
+        .search-area input {
+            width: 100%; padding: 16px 20px 16px 50px;
+            border-radius: 16px; border: 2px solid var(--glass-border);
+            background: rgba(255,255,255,0.6); font-family: 'Poppins'; font-size: 1rem;
+            color: var(--text-heading); outline: none; transition: 0.3s;
+        }
+        body.dark-mode .search-area input { background: rgba(15,23,42,0.6); border-color: rgba(255,255,255,0.1); }
+        .search-area input:focus {
+            background: white; border-color: var(--secondary-color);
+            box-shadow: 0 10px 25px rgba(37,99,235,0.15);
+        }
+        body.dark-mode .search-area input:focus { background: #0f172a; }
+        .search-area i { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: var(--text-color-light); font-size: 1.2rem; }
+        .search-area button {
+            position: absolute; right: 8px; top: 8px; bottom: 8px;
+            background: var(--secondary-color); color: white; border: none;
+            border-radius: 10px; padding: 0 20px; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+        .search-area button:hover { background: var(--secondary-light); }
+
+        /* Appointments Timeline */
+        .timeline-container { position: relative; margin-top: 20px; padding-left: 20px; }
+        .timeline-container::before {
+            content: ''; position: absolute; left: 0; top: 10px; bottom: 10px;
+            width: 2px; background: rgba(37,99,235,0.2);
+        }
+        .timeline-item {
+            position: relative; padding-left: 25px; margin-bottom: 25px;
+        }
+        .timeline-item::before {
+            content: ''; position: absolute; left: -26px; top: 0;
+            width: 12px; height: 12px; border-radius: 50%;
+            background: white; border: 3px solid var(--secondary-color);
+            box-shadow: 0 0 0 4px rgba(37,99,235,0.1);
+        }
+        body.dark-mode .timeline-item::before { background: var(--bg-color-dark); }
+        .timeline-item.past::before { border-color: var(--success-color); box-shadow: 0 0 0 4px rgba(16,185,129,0.1); }
+        .timeline-item.active::before { border-color: var(--accent-color); box-shadow: 0 0 0 4px rgba(245,158,11,0.2); animation: pulse-dot 2s infinite; }
+        @keyframes pulse-dot { 0% { box-shadow: 0 0 0 0 rgba(245,158,11,0.4); } 70% { box-shadow: 0 0 0 10px rgba(245,158,11,0); } 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); } }
+        
+        .timeline-content {
+            background: rgba(255,255,255,0.5); border-radius: 16px; padding: 15px;
+            border: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center;
+            transition: 0.3s;
+        }
+        body.dark-mode .timeline-content { background: rgba(15,23,42,0.4); border-color: rgba(255,255,255,0.05); }
+        .timeline-content:hover { background: white; transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        body.dark-mode .timeline-content:hover { background: rgba(30,41,59,0.8); }
+        
+        /* Stats Grid (Sidebar) */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+        .stat-box {
+            background: linear-gradient(145deg, rgba(255,255,255,0.9), rgba(255,255,255,0.5));
+            border-radius: 16px; padding: 20px 15px; text-align: center;
+            border: 1px solid var(--glass-border); transition: 0.3s;
+        }
+        body.dark-mode .stat-box { background: linear-gradient(145deg, rgba(30,41,59,0.9), rgba(15,23,42,0.5)); }
+        .stat-box:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        .stat-num { font-size: 2rem; font-weight: 700; font-family: 'Outfit'; line-height: 1; margin-bottom: 5px; color: var(--primary-color); }
+        body.dark-mode .stat-num { color: white; }
+        .stat-label { font-size: 0.75rem; color: var(--text-color-light); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+        
+        /* Quick Actions Hover */
+        .quick-action-link {
+            display: flex; align-items: center; gap: 15px;
+            padding: 15px; border-radius: 12px; color: var(--text-heading); text-decoration: none;
+            background: rgba(255,255,255,0.3); margin-bottom: 10px; border: 1px solid var(--glass-border);
+            transition: all 0.3s; font-weight: 500;
+        }
+        body.dark-mode .quick-action-link { background: rgba(15,23,42,0.3); }
+        .quick-action-link i { width: 35px; height: 35px; background: white; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--secondary-color); box-shadow: 0 4px 10px rgba(0,0,0,0.05); transition: 0.3s; }
+        body.dark-mode .quick-action-link i { background: #1e293b; }
+        .quick-action-link:hover { background: var(--secondary-color); color: white; transform: translateX(5px); }
+        .quick-action-link:hover i { color: var(--secondary-color); background: white; transform: rotate(10deg); }
+
+        .btn-view {
+            padding: 8px 16px; background: rgba(37,99,235,0.1); color: var(--secondary-color);
+            border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.85rem;
+            transition: 0.2s; border: 1px solid rgba(37,99,235,0.2); display: inline-block;
+        }
+        .btn-view:hover { background: var(--secondary-color); color: white; }
+    </style>
+</head>
+<body>
+    {% include '_header.html' %}
+
+    <main class="container">
+        
+        <div class="welcome-section">
+            <div class="welcome-text">
+                <h2>Welcome, Dr. {{ session.get('doctor_name', 'Doctor').split(' ')[0] }}!</h2>
+                <p>Here is your daily overview. You have <strong>12</strong> appointments scheduled today.</p>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 0.85rem; color: var(--text-color-light); text-transform: uppercase; font-weight: 600;">Status</div>
+                <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(16,185,129,0.1); color: #10b981; padding: 5px 12px; border-radius: 20px; font-weight: 700; margin-top: 5px;">
+                    <span style="width: 8px; height: 8px; background: #10b981; border-radius: 50%; display: inline-block;"></span> Available
+                </div>
+            </div>
+        </div>
+
+        <div class="doctor-grid">
+            
+            <div class="main-column">
+                
+                <!-- High Priority Alerts -->
+                <div class="premium-card alert-card">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Critical Alerts</h3>
+                    <div class="alert-item">
+                        <div class="alert-icon"><i class="fas fa-heartbeat"></i></div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600; font-size: 1rem; color: var(--text-heading); margin-bottom: 2px;">Lab Results: Abnormal Troponin</div>
+                            <div style="font-size: 0.85rem; color: var(--text-color-light);">Patient: <strong>Suresh R.</strong> • Result uploaded 2 mins ago. Immediate review recommended.</div>
+                        </div>
+                        <a href="#" class="btn-view" style="color: var(--danger-color); border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.1);">Review</a>
+                    </div>
+                </div>
+
+                <!-- Patient Search -->
+                <div class="premium-card" style="margin-top: 24px;">
+                    <h3 style="font-family: 'Outfit'; font-size: 1.3rem; margin-bottom: 5px;"><i class="fas fa-search" style="color: var(--info-color); margin-right: 8px;"></i> Locate Patient Record</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-color-light);">Search by Aadhaar, Phone Number, or Unique Health ID.</p>
+                    <form class="search-area" id="patient-search-form">
+                        <i class="fas fa-id-card"></i>
+                        <input type="text" id="patient-search-input" placeholder="e.g. EHR-XXXX-1234 or 98XXXXXXXX" required>
+                        <button type="submit">Search</button>
+                    </form>
+                    
+                    <!-- Search Results Area -->
+                    <div id="search-results" style="display: none; margin-top: 20px; border-top: 1px solid var(--glass-border); padding-top: 20px;">
+                        <div style="background: rgba(16,185,129,0.05); border: 1px solid rgba(16,185,129,0.2); border-radius: 12px; padding: 15px; display: flex; justify-content: space-between; align-items: center;">
+                            <div style="display: flex; gap: 15px; align-items: center;">
+                                <div style="width: 45px; height: 45px; background: var(--primary-color); color: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem;">R</div>
+                                <div>
+                                    <div style="font-weight: 600; color: var(--text-heading); font-size: 1.05rem;">Ravi Kumar</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-color-light);">Aadhaar: xxxx-xxxx-1234 • Male, 45</div>
+                                </div>
+                            </div>
+                            <a href="doctor_view_patient.html" class="btn-view" style="background: var(--success-color); color: white;"><i class="fas fa-folder-open"></i> Open EHR</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Appointments Timeline -->
+                <div class="premium-card" style="margin-top: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h3 style="font-family: 'Outfit'; font-size: 1.3rem;"><i class="far fa-calendar-check" style="color: var(--secondary-color); margin-right: 8px;"></i> Today's Schedule</h3>
+                        <a href="#" style="font-size: 0.85rem; font-weight: 600; color: var(--secondary-color); text-decoration: none;">View Full Calendar</a>
+                    </div>
+                    
+                    <div class="timeline-container">
+                        <!-- Past Appointment -->
+                        <div class="timeline-item past">
+                            <div style="font-weight: 700; font-family: 'Outfit'; color: var(--text-color-light); margin-bottom: 5px; font-size: 0.9rem;">09:30 AM</div>
+                            <div class="timeline-content">
+                                <div>
+                                    <div style="font-weight: 600; color: var(--text-heading);">Kavitha Selvam <span style="font-size: 0.75rem; background: #e2e8f0; padding: 2px 8px; border-radius: 10px; color: #64748b; margin-left: 8px;">Completed</span></div>
+                                    <div style="font-size: 0.85rem; color: var(--text-color-light);">Follow-up: Diabetes Check</div>
+                                </div>
+                                <a href="doctor_view_patient.html" class="btn-view" style="background: transparent; color: var(--text-color-light); border-color: var(--border-color);">Notes</a>
+                            </div>
+                        </div>
+
+                        <!-- Active Appointment -->
+                        <div class="timeline-item active">
+                            <div style="font-weight: 700; font-family: 'Outfit'; color: var(--accent-color); margin-bottom: 5px; font-size: 0.9rem;">10:00 AM (Current)</div>
+                            <div class="timeline-content" style="border-color: rgba(245,158,11,0.4); box-shadow: 0 4px 15px rgba(245,158,11,0.1);">
+                                <div>
+                                    <div style="font-weight: 600; color: var(--text-heading);">Arun Kumar</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-color-light);">New Complaint: Joint Pain</div>
+                                </div>
+                                <a href="doctor_view_patient.html" class="btn-view" style="background: var(--accent-color); color: white; border-color: var(--accent-color);">Consult Now</a>
+                            </div>
+                        </div>
+
+                        <!-- Upcoming Appointment -->
+                        <div class="timeline-item">
+                            <div style="font-weight: 700; font-family: 'Outfit'; color: var(--primary-color); margin-bottom: 5px; font-size: 0.9rem;">11:15 AM</div>
+                            <div class="timeline-content">
+                                <div>
+                                    <div style="font-weight: 600; color: var(--text-heading);">Priya Mohan</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-color-light);">New Patient: General Checkup</div>
+                                </div>
+                                <a href="doctor_view_patient.html" class="btn-view">Prep File</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics -->
+                <div class="premium-card" style="margin-top: 24px;">
+                    <h3 style="font-family: 'Outfit'; font-size: 1.3rem; margin-bottom: 20px;"><i class="fas fa-chart-line" style="color: var(--info-color); margin-right: 8px;"></i> Patient Influx (Weekly)</h3>
+                    <div style="position: relative; height: 280px; width: 100%; padding: 10px; background: rgba(255,255,255,0.4); border-radius: 16px;">
+                        <canvas id="doctorChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div class="side-column">
+                
+                <!-- Quick Actions -->
+                <div class="premium-card" style="padding: 25px 20px;">
+                    <h3 style="font-family: 'Outfit'; font-size: 1.1rem; color: var(--text-color-light); text-transform: uppercase; margin-bottom: 15px;">Quick Actions</h3>
+                    
+                    <a href="{{ url_for('doctor_prescribe') }}" class="quick-action-link">
+                        <i class="fas fa-file-prescription"></i> Write Prescription
+                    </a>
+                    <a href="#" class="quick-action-link" onclick="alert('Opening lab test request...')">
+                        <i class="fas fa-flask"></i> Request Lab Test
+                    </a>
+                    <a href="#" class="quick-action-link" onclick="alert('Opening scheduler...')">
+                        <i class="fas fa-calendar-alt"></i> Update Schedule
+                    </a>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="premium-card" style="margin-top: 24px; padding: 25px 20px;">
+                    <h3 style="font-family: 'Outfit'; font-size: 1.1rem; color: var(--text-color-light); text-transform: uppercase;">Overview Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-num" style="color: var(--secondary-color);">12</div>
+                            <div class="stat-label">Patients Today</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-num" style="color: var(--danger-color);">4</div>
+                            <div class="stat-label">Pending Labs</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-num" style="color: var(--accent-color);">3</div>
+                            <div class="stat-label">Unread Msgs</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-num">214</div>
+                            <div class="stat-label">Total Patients</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="premium-card" style="margin-top: 24px; padding: 25px 20px;">
+                    <h3 style="font-family: 'Outfit'; font-size: 1.1rem; color: var(--text-color-light); text-transform: uppercase; margin-bottom: 15px;">Recent Activity</h3>
+                    
+                    <div style="display: flex; gap: 15px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid var(--glass-border);">
+                        <div style="width: 35px; height: 35px; border-radius: 50%; background: rgba(16,185,129,0.1); color: #10b981; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><i class="fas fa-check-circle"></i></div>
+                        <div>
+                            <div style="font-size: 0.85rem; font-weight: 500; color: var(--text-heading); line-height: 1.4;">Prescription renewed for <strong style="color: var(--primary-color);">Ramesh K.</strong></div>
+                            <div style="font-size: 0.75rem; color: var(--text-color-light); margin-top: 4px;">1 hour ago</div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 15px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid var(--glass-border);">
+                        <div style="width: 35px; height: 35px; border-radius: 50%; background: rgba(59,130,246,0.1); color: #3b82f6; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><i class="fas fa-envelope"></i></div>
+                        <div>
+                            <div style="font-size: 0.85rem; font-weight: 500; color: var(--text-heading); line-height: 1.4;">New message from <strong style="color: var(--primary-color);">Kavitha S.</strong></div>
+                            <div style="font-size: 0.75rem; color: var(--text-color-light); margin-top: 4px;">2 hours ago</div>
+                        </div>
+                    </div>
+
+                    <a href="#" style="display: block; text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--secondary-color); text-decoration: none;">View All Activity &rarr;</a>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    {% include 'global_features.html' %}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // Patient Search Form Demo
+            const searchForm = document.getElementById('patient-search-form');
+            const searchResults = document.getElementById('search-results');
+            
+            if(searchForm && searchResults) {
+                searchForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    // Show the hidden search results area with an animation
+                    searchResults.style.display = 'block';
+                    searchResults.animate([
+                        { opacity: 0, transform: 'translateY(-10px)' },
+                        { opacity: 1, transform: 'translateY(0)' }
+                    ], { duration: 300, easing: 'ease-out' });
+                });
+            }
+
+            // Premium Chart Initialization
+            const ctx = document.getElementById('doctorChart');
+            if (ctx) {
+                const chartCtx = ctx.getContext('2d');
+                
+                // Advanced Gradient
+                const gradient = chartCtx.createLinearGradient(0, 0, 0, 300);
+                gradient.addColorStop(0, 'rgba(37, 99, 235, 0.8)');
+                gradient.addColorStop(1, 'rgba(37, 99, 235, 0.1)');
+
+                Chart.defaults.font.family = "'Poppins', sans-serif";
+                Chart.defaults.color = '#64748b';
+
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+                        datasets: [{
+                            label: 'Appointments',
+                            data: [12, 19, 14, 22, 28, 15],
+                            backgroundColor: gradient,
+                            borderRadius: 8,
+                            hoverBackgroundColor: '#2563eb',
+                            borderWidth: 0,
+                            barThickness: 30
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: { duration: 1500, easing: 'easeOutQuart' },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                                titleFont: { size: 14, family: 'Outfit', weight: 600 },
+                                bodyFont: { size: 13 },
+                                padding: 12,
+                                cornerRadius: 10,
+                                displayColors: false
+                            }
+                        },
+                        scales: {
+                            y: { 
+                                beginAtZero: true, 
+                                grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false },
+                                border: { display: false }
+                            },
+                            x: { 
+                                grid: { display: false },
+                                border: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

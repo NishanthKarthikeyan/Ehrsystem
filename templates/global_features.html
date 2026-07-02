@@ -1,0 +1,228 @@
+<!-- ============================================================
+     global_features.html — Shared UI utilities included on all pages
+     Features: Dark Mode Toggle, Scroll-to-Top, Toast Notifications
+     ============================================================ -->
+
+<!-- Scroll-to-Top Button -->
+<button id="scroll-to-top" title="Back to top" aria-label="Scroll to top"
+    style="display:none; position:fixed; bottom:30px; right:30px; z-index:9999;
+           width:46px; height:46px; border-radius:50%; border:none; cursor:pointer;
+           background:linear-gradient(135deg,var(--primary-color,#2563eb),var(--secondary-color,#10b981));
+           color:white; font-size:1.1rem; box-shadow:0 6px 20px rgba(37,99,235,0.35);
+           transition:all 0.3s; align-items:center; justify-content:center;">
+    <i class="fas fa-arrow-up"></i>
+</button>
+
+<!-- Global Toast Notification Container -->
+<div id="toast-container"
+    style="position:fixed; top:85px; right:20px; z-index:10000;
+           display:flex; flex-direction:column; gap:10px; pointer-events:none;">
+</div>
+
+<!-- QR Code Modal (used by prescription QR viewer) -->
+<div id="qr-modal-overlay"
+    style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55);
+           backdrop-filter:blur(6px); z-index:10001;
+           align-items:center; justify-content:center;">
+    <div style="background:white; border-radius:24px; padding:36px 40px; max-width:380px; width:90%;
+                text-align:center; box-shadow:0 30px 60px rgba(0,0,0,0.25); position:relative;">
+        <button onclick="closeQRModal()"
+            style="position:absolute;top:14px;right:16px;background:none;border:none;
+                   font-size:1.4rem;cursor:pointer;color:#64748b;">
+            <i class="fas fa-times"></i>
+        </button>
+        <div style="font-family:'Outfit',sans-serif; font-size:1.3rem; font-weight:700;
+                    color:#0f172a; margin-bottom:6px;">
+            <i class="fas fa-qrcode" style="color:#10b981;"></i> Prescription QR
+        </div>
+        <p style="font-size:0.82rem;color:#64748b;margin-bottom:20px;">
+            Scan at pharmacy to verify prescription
+        </p>
+        <img id="qr-modal-img" src="" alt="Prescription QR Code"
+            style="width:200px;height:200px;border-radius:12px;border:3px solid #e2e8f0;">
+        <div style="margin-top:18px; display:flex; gap:10px; justify-content:center;">
+            <a id="qr-download-btn" href="#" download="prescription_qr.png"
+                style="padding:10px 22px;background:linear-gradient(135deg,#10b981,#059669);
+                       color:white;border-radius:10px;text-decoration:none;font-weight:600;
+                       font-family:'Outfit',sans-serif;font-size:0.9rem;">
+                <i class="fas fa-download"></i> Download
+            </a>
+            <button onclick="closeQRModal()"
+                style="padding:10px 22px;background:#f1f5f9;color:#475569;border:none;
+                       border-radius:10px;font-weight:600;font-family:'Outfit',sans-serif;
+                       font-size:0.9rem;cursor:pointer;">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- AI Chatbot Widget -->
+<div id="ai-chatbot-widget" style="position: fixed; bottom: 20px; right: 20px; z-index: 10000; font-family: 'Outfit', sans-serif;">
+    <!-- Chatbot Toggle Button -->
+    <button id="chatbot-toggle" onclick="toggleChatbot()" style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #8b5cf6, #3b82f6); color: white; border: none; box-shadow: 0 10px 25px rgba(59,130,246,0.4); font-size: 1.8rem; cursor: pointer; transition: transform 0.3s; display: flex; align-items: center; justify-content: center;">
+        <i class="fas fa-robot"></i>
+    </button>
+
+    <!-- Chatbot Window -->
+    <div id="chatbot-window" style="display: none; position: absolute; bottom: 80px; right: 0; width: 350px; background: rgba(255,255,255,0.85); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.5); border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); overflow: hidden; flex-direction: column;">
+        <!-- Header -->
+        <div style="background: linear-gradient(135deg, #8b5cf6, #3b82f6); padding: 15px 20px; color: white; display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 35px; height: 35px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #8b5cf6; font-size: 1.2rem;">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div>
+                    <h4 style="margin: 0; font-size: 1.05rem;">Makkal Maruthuvam AI</h4>
+                    <span style="font-size: 0.75rem; opacity: 0.9;">Online - TN Govt</span>
+                </div>
+            </div>
+            <button onclick="toggleChatbot()" style="background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <!-- Messages Area -->
+        <div id="chatbot-messages" style="height: 300px; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; background: #f8fafc;">
+            <!-- Welcome Message -->
+            <div style="align-self: flex-start; max-width: 80%;">
+                <div style="background: white; padding: 12px 15px; border-radius: 15px; border-bottom-left-radius: 2px; color: #334155; font-size: 0.9rem; box-shadow: 0 2px 5px rgba(0,0,0,0.02);">
+                    Vanakkam! 🙏 I am the Makkal Maruthuvam AI. How can I help you with your healthcare needs today?
+                </div>
+                <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 5px;">Just now</div>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div style="padding: 15px; background: white; border-top: 1px solid #e2e8f0; display: flex; gap: 10px;">
+            <input type="text" id="chatbot-input" placeholder="Type your health query..." style="flex: 1; padding: 10px 15px; border: 1px solid #cbd5e1; border-radius: 20px; outline: none; font-family: 'Outfit', sans-serif; font-size: 0.9rem;" onkeypress="if(event.key === 'Enter') sendChatMessage()">
+            <button onclick="sendChatMessage()" style="width: 40px; height: 40px; border-radius: 50%; background: #3b82f6; color: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem;">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ===== Scroll-to-Top =====
+(function() {
+    const btn = document.getElementById('scroll-to-top');
+    if (!btn) return;
+    window.addEventListener('scroll', () => {
+        btn.style.display = window.scrollY > 300 ? 'flex' : 'none';
+    });
+    btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+})();
+
+// ===== Global Toast Notification =====
+function showToast(message, type = 'info', duration = 3500) {
+    const colors = {
+        success: { bg: '#10b981', icon: 'fa-check-circle' },
+        danger:  { bg: '#ef4444', icon: 'fa-exclamation-circle' },
+        warning: { bg: '#f59e0b', icon: 'fa-exclamation-triangle' },
+        info:    { bg: '#2563eb', icon: 'fa-info-circle' }
+    };
+    const c = colors[type] || colors.info;
+    const toast = document.createElement('div');
+    toast.style.cssText = `
+        background:${c.bg}; color:white; padding:14px 18px; border-radius:12px;
+        font-family:'Poppins',sans-serif; font-size:0.88rem; font-weight:500;
+        box-shadow:0 8px 25px rgba(0,0,0,0.18); display:flex; align-items:center; gap:10px;
+        pointer-events:auto; opacity:0; transform:translateX(30px);
+        transition:all 0.35s cubic-bezier(.4,0,.2,1); min-width:240px; max-width:320px;
+    `;
+    toast.innerHTML = `<i class="fas ${c.icon}" style="font-size:1.1rem;"></i><span>${message}</span>`;
+    const container = document.getElementById('toast-container');
+    if (container) {
+        container.appendChild(toast);
+        requestAnimationFrame(() => {
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateX(0)';
+        });
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateX(30px)';
+            setTimeout(() => toast.remove(), 350);
+        }, duration);
+    }
+}
+
+// ===== QR Code Modal =====
+function openQRModal(qrSrc) {
+    const overlay = document.getElementById('qr-modal-overlay');
+    const img = document.getElementById('qr-modal-img');
+    const dlBtn = document.getElementById('qr-download-btn');
+    if (overlay && img) {
+        img.src = qrSrc;
+        if (dlBtn) dlBtn.href = qrSrc;
+        overlay.style.display = 'flex';
+    }
+}
+function closeQRModal() {
+    const overlay = document.getElementById('qr-modal-overlay');
+    if (overlay) overlay.style.display = 'none';
+}
+// Close on backdrop click
+document.addEventListener('click', function(e) {
+    const overlay = document.getElementById('qr-modal-overlay');
+    if (e.target === overlay) closeQRModal();
+});
+
+// ===== AI Chatbot Logic =====
+function toggleChatbot() {
+    const window = document.getElementById('chatbot-window');
+    const toggleBtn = document.getElementById('chatbot-toggle');
+    if (window.style.display === 'none') {
+        window.style.display = 'flex';
+        toggleBtn.style.transform = 'scale(0)';
+        setTimeout(() => { toggleBtn.style.display = 'none'; }, 300);
+    } else {
+        window.style.display = 'none';
+        toggleBtn.style.display = 'flex';
+        setTimeout(() => { toggleBtn.style.transform = 'scale(1)'; }, 10);
+    }
+}
+
+function sendChatMessage() {
+    const input = document.getElementById('chatbot-input');
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    const msgsContainer = document.getElementById('chatbot-messages');
+    
+    // User Message
+    const userDiv = document.createElement('div');
+    userDiv.style.cssText = 'align-self: flex-end; max-width: 80%;';
+    userDiv.innerHTML = `
+        <div style="background: linear-gradient(135deg, #8b5cf6, #3b82f6); color: white; padding: 12px 15px; border-radius: 15px; border-bottom-right-radius: 2px; font-size: 0.9rem; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+            ${msg}
+        </div>
+    `;
+    msgsContainer.appendChild(userDiv);
+    input.value = '';
+    msgsContainer.scrollTop = msgsContainer.scrollHeight;
+
+    // AI Response (Mock)
+    setTimeout(() => {
+        const aiDiv = document.createElement('div');
+        aiDiv.style.cssText = 'align-self: flex-start; max-width: 80%;';
+        
+        let reply = "I am an AI assistant. I recommend visiting the nearest Primary Health Centre (PHC) for a detailed consultation.";
+        if(msg.toLowerCase().includes('fever')) {
+            reply = "For fever, please monitor your temperature. If it exceeds 101°F or lasts more than 2 days, visit the nearest Govt Hospital immediately.";
+        } else if(msg.toLowerCase().includes('phc') || msg.toLowerCase().includes('hospital')) {
+            reply = "You can find your nearest PHC using our Coverage Map on the home page. Services are completely free of charge.";
+        } else if(msg.toLowerCase().includes('scheme')) {
+            reply = "Tamil Nadu offers several schemes like CMCHIS and Makkalai Thedi Maruthuvam. Please check the Schemes section for full details.";
+        }
+
+        aiDiv.innerHTML = `
+            <div style="background: white; padding: 12px 15px; border-radius: 15px; border-bottom-left-radius: 2px; color: #334155; font-size: 0.9rem; box-shadow: 0 2px 5px rgba(0,0,0,0.02);">
+                ${reply}
+            </div>
+        `;
+        msgsContainer.appendChild(aiDiv);
+        msgsContainer.scrollTop = msgsContainer.scrollHeight;
+    }, 1000);
+}
+</script>

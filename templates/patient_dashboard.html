@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Patient Dashboard - EHR Management System</title>
+    
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <!-- CDNs for Advanced Features -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <!-- Embedded CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <style>
+        /* Premium Dashboard Specific Styles */
+        :root {
+            --glass-panel: rgba(255, 255, 255, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --card-radius: 24px;
+        }
+
+        /* Wearable Grid */
+        .wearable-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        @media(max-width:600px) { .wearable-grid { grid-template-columns: repeat(2,1fr); } }
+        .wearable-card {
+            background: rgba(255,255,255,0.5);
+            border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 16px;
+            padding: 16px 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        body.dark-mode .wearable-card { background: rgba(15,23,42,0.4); border-color: rgba(255,255,255,0.06); }
+        .wearable-card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0,0,0,0.08); background: white; }
+        body.dark-mode .wearable-card:hover { background: rgba(30,41,59,0.8); }
+        .wearable-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; margin: 0 auto 10px; }
+        .wearable-val { font-size: 1.4rem; font-weight: 700; font-family: 'Outfit'; color: var(--text-heading); line-height: 1; margin-bottom: 4px; }
+        .wearable-label { font-size: 0.72rem; color: var(--text-color-light); font-weight: 500; line-height: 1.3; }
+        @keyframes pulse-dot { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+        body.dark-mode {
+            --glass-panel: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            margin-top: 20px;
+        }
+
+        @media(min-width: 992px) {
+            .dashboard-layout {
+                grid-template-columns: 3fr 1fr;
+            }
+        }
+
+        .premium-card {
+            background: var(--glass-panel);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--card-radius);
+            padding: 30px;
+            box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .premium-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 25px 45px -10px rgba(0, 0, 0, 0.08);
+        }
+
+        .premium-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 6px;
+            background: linear-gradient(90deg, var(--secondary-color), #8b5cf6, var(--info-color));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .premium-card:hover::before { opacity: 1; }
+
+        .dashboard-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .welcome-title {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+            font-family: 'Outfit', sans-serif;
+        }
+        body.dark-mode .welcome-title {
+            background: linear-gradient(135deg, #f8fafc, #94a3b8);
+            -webkit-background-clip: text;
+        }
+
+        /* Patient Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .info-bubble {
+            background: rgba(255,255,255,0.5);
+            border-radius: 16px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: 0.3s;
+        }
+        body.dark-mode .info-bubble { background: rgba(15,23,42,0.4); border-color: rgba(255,255,255,0.05); }
+        .info-bubble:hover { background: rgba(255,255,255,0.9); transform: scale(1.02); }
+        body.dark-mode .info-bubble:hover { background: rgba(30,41,59,0.8); }
+
+        .info-icon {
+            width: 45px; height: 45px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, rgba(37,99,235,0.1), rgba(37,99,235,0.05));
+            color: var(--secondary-color);
+        }
+
+        .info-content label { display: block; font-size: 0.75rem; color: var(--text-color-light); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 3px; }
+        .info-content span { font-weight: 600; color: var(--text-heading); font-size: 0.95rem; }
+
+        /* Modern QR Code */
+        .qr-wrapper {
+            background: white; padding: 12px; border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+            display: inline-block;
+        }
+        body.dark-mode .qr-wrapper { background: #cbd5e1; } /* keep QR white-ish for scanning */
+
+        /* Enhanced Action Cards */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .action-card-premium {
+            background: linear-gradient(145deg, rgba(255,255,255,0.9), rgba(255,255,255,0.6));
+            border-radius: 20px;
+            padding: 25px;
+            text-decoration: none;
+            color: var(--text-heading);
+            border: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex; flex-direction: column; align-items: flex-start;
+        }
+        body.dark-mode .action-card-premium { background: linear-gradient(145deg, rgba(30,41,59,0.9), rgba(15,23,42,0.6)); }
+        
+        .action-card-premium:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(37,99,235,0.15);
+            border-color: var(--secondary-color);
+        }
+        .action-icon {
+            width: 60px; height: 60px; border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--secondary-color), #8b5cf6);
+            color: white;
+            box-shadow: 0 10px 20px rgba(37,99,235,0.3);
+            transition: transform 0.4s ease;
+        }
+        .action-card-premium:hover .action-icon { transform: rotate(10deg) scale(1.1); }
+        .action-card-premium h3 { font-size: 1.2rem; margin-bottom: 8px; }
+        .action-card-premium p { font-size: 0.9rem; color: var(--text-color-light); line-height: 1.5; }
+        .action-arrow {
+            position: absolute; bottom: 25px; right: 25px;
+            width: 35px; height: 35px; border-radius: 50%;
+            background: rgba(37,99,235,0.1); color: var(--secondary-color);
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; transform: translateX(-10px); transition: 0.4s ease;
+        }
+        .action-card-premium:hover .action-arrow { opacity: 1; transform: translateX(0); }
+
+        /* Timeline / Medications */
+        .timeline-section h3 { font-size: 1.3rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; color: var(--primary-color); }
+        body.dark-mode .timeline-section h3 { color: #f8fafc; }
+        .med-item {
+            display: flex; align-items: center; gap: 15px;
+            padding: 15px; border-radius: 16px;
+            background: rgba(255,255,255,0.4); border: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 12px; transition: 0.2s;
+        }
+        body.dark-mode .med-item { background: rgba(15,23,42,0.4); border-color: rgba(255,255,255,0.05); }
+        .med-item:hover { background: white; transform: translateX(5px); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        body.dark-mode .med-item:hover { background: rgba(30,41,59,0.8); }
+        .med-icon {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: rgba(16,185,129,0.1); color: #10b981;
+            display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+        }
+        .med-details h4 { font-size: 0.95rem; margin-bottom: 2px; }
+        .med-details p { font-size: 0.8rem; color: var(--text-color-light); }
+        
+        /* Vibrant Chart Container */
+        .chart-container {
+            position: relative; height: 320px; width: 100%;
+            background: rgba(255,255,255,0.3);
+            border-radius: 16px; padding: 15px;
+            margin-top: 20px;
+        }
+        body.dark-mode .chart-container { background: rgba(15,23,42,0.3); }
+
+        /* Health Score Ring */
+        .score-container { text-align: center; margin: 20px 0; }
+        .health-score-ring {
+            position: relative; width: 160px; height: 160px; margin: 0 auto;
+        }
+        .health-score-ring svg { transform: rotate(-90deg); filter: drop-shadow(0 10px 15px rgba(34,197,94,0.3)); }
+        .health-score-ring .bg { fill: none; stroke: rgba(0,0,0,0.05); stroke-width: 14; }
+        body.dark-mode .health-score-ring .bg { stroke: rgba(255,255,255,0.05); }
+        .health-score-ring .progress {
+            fill: none; stroke: url(#gradient); stroke-width: 14; stroke-linecap: round;
+            stroke-dasharray: 439.8; stroke-dashoffset: 439.8;
+            transition: stroke-dashoffset 2s cubic-bezier(0.4, 0, 0.2, 1) 0.5s;
+        }
+        .score-value {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+        }
+        .score-value span:first-child { font-size: 2.5rem; font-weight: 700; color: var(--text-heading); font-family: 'Outfit'; line-height: 1; }
+        .score-value span:last-child { font-size: 0.8rem; color: var(--text-color-light); font-weight: 500; text-transform: uppercase; letter-spacing: 1px; margin-top: 5px; }
+
+    </style>
+</head>
+<body>
+    {% include '_header.html' %}
+
+    <main class="container">
+        <!-- Top Action Bar -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div style="font-size: 0.9rem; color: var(--text-color-light);"><i class="fas fa-home"></i> / Patient Dashboard</div>
+            <button onclick="downloadPDF()" class="login-btn" style="border-radius: 30px; padding: 10px 25px; font-weight: 600;">
+                <i class="fas fa-cloud-download-alt" style="margin-right: 8px;"></i> Export Health Report
+            </button>
+        </div>
+
+        <div class="dashboard-layout" id="dashboard-content">
+            
+            <!-- Left Column: Main Info & Charts -->
+            <div class="main-column">
+                <!-- Profile Summary Card -->
+                <div class="premium-card">
+                    <div class="dashboard-header-flex">
+                        <div>
+                            <div style="display:inline-block; padding: 4px 12px; background: rgba(37,99,235,0.1); color: var(--secondary-color); border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">CMCHIS Beneficiary</div>
+                            <h2 class="welcome-title">Welcome back, {{ patient.get('name', 'Patient').split(' ')[0] }}.</h2>
+                            <p style="color: var(--text-color-light); font-size: 1.05rem;">Your electronic health records are up to date and secure.</p>
+                        </div>
+                        <div style="display: flex; gap: 20px; align-items: center;">
+                            <div style="text-align: right;">
+                                <div style="font-size: 0.8rem; color: var(--text-color-light); font-weight: 600; text-transform: uppercase;">Unique Health ID</div>
+                                <div style="font-size: 1rem; font-weight: 700; color: var(--primary-color); letter-spacing: 1px; font-family: monospace;">{{ patient.get('ehr_id', 'EHR-XXXX-1234') }}</div>
+                            </div>
+                            <div class="qr-wrapper" id="patient-qrcode"></div>
+                        </div>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-bubble">
+                            <div class="info-icon"><i class="fas fa-id-card"></i></div>
+                            <div class="info-content">
+                                <label>Aadhaar</label>
+                                <span>{{ patient.get('aadhaar', 'N/A')[:4] }}-XXXX-XXXX</span>
+                            </div>
+                        </div>
+                        <div class="info-bubble">
+                            <div class="info-icon"><i class="fas fa-tint" style="color: #ef4444; background: rgba(239,68,68,0.1); border-radius: 12px; padding: 12px;"></i></div>
+                            <div class="info-content">
+                                <label>Blood Group</label>
+                                <span>O+ Positive</span>
+                            </div>
+                        </div>
+                        <div class="info-bubble">
+                            <div class="info-icon"><i class="fas fa-phone-alt"></i></div>
+                            <div class="info-content">
+                                <label>Contact</label>
+                                <span>{{ patient.get('phone_number', '+91 98XXXXXX01') }}</span>
+                            </div>
+                        </div>
+                        <div class="info-bubble" style="cursor: pointer;" onclick="window.location.href='{{ url_for('patient_manage_profile') }}'">
+                            <div class="info-icon" style="background: rgba(245,158,11,0.1); color: #f59e0b;"><i class="fas fa-user-edit"></i></div>
+                            <div class="info-content">
+                                <label>Profile</label>
+                                <span style="color: #f59e0b;">Update Info &rarr;</span>
+                            </div>
+                        </div>
+                        <!-- New Details -->
+                        <div class="info-bubble">
+                            <div class="info-icon" style="background: rgba(139,92,246,0.1); color: #8b5cf6;"><i class="fas fa-user-md"></i></div>
+                            <div class="info-content">
+                                <label>Primary Doctor</label>
+                                <span>Dr. Priya Ramesh</span>
+                            </div>
+                        </div>
+                        <div class="info-bubble">
+                            <div class="info-icon" style="background: rgba(239,68,68,0.1); color: #ef4444;"><i class="fas fa-heartbeat"></i></div>
+                            <div class="info-content">
+                                <label>Active Conditions</label>
+                                <span style="font-size:0.85rem;">Hypertension, Diabetes Type 2</span>
+                            </div>
+                        </div>
+                        <div class="info-bubble">
+                            <div class="info-icon" style="background: rgba(16,185,129,0.1); color: #10b981;"><i class="fas fa-calendar-check"></i></div>
+                            <div class="info-content">
+                                <label>Last Visit</label>
+                                <span>12 Oct 2024</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Health Analytics -->
+                <div class="premium-card" style="margin-top: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3 style="font-size: 1.4rem; font-family: 'Outfit'; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-chart-area" style="color: var(--secondary-color);"></i> Vitals Trend Analysis
+                        </h3>
+                        <select style="padding: 6px 12px; border-radius: 8px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.5); font-family: 'Poppins'; outline: none;">
+                            <option>Last 6 Months</option>
+                            <option>Last Year</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="healthChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Quick Actions Grid -->
+                <div class="actions-grid">
+                    <a href="{{ url_for('patient_record_view') }}" class="action-card-premium">
+                        <div class="action-icon"><i class="fas fa-file-medical-alt"></i></div>
+                        <h3>My Health Records</h3>
+                        <p>Access prescriptions, lab results, and past visit summaries securely.</p>
+                        <div class="action-arrow"><i class="fas fa-arrow-right"></i></div>
+                    </a>
+                    <a href="{{ url_for('patient_appointment_book') }}" class="action-card-premium">
+                        <div class="action-icon" style="background: linear-gradient(135deg, #10b981, #059669);"><i class="fas fa-calendar-plus"></i></div>
+                        <h3>Book Appointment</h3>
+                        <p>Schedule a visit with specialists across government hospitals.</p>
+                        <div class="action-arrow" style="color: #10b981; background: rgba(16,185,129,0.1);"><i class="fas fa-arrow-right"></i></div>
+                    </a>
+                    <a href="{{ url_for('patient_ai_insights') }}" class="action-card-premium">
+                        <div class="action-icon" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9);"><i class="fas fa-brain"></i></div>
+                        <h3>AI Health Insights</h3>
+                        <p>Analyze your vitals with our AI engine to get instant health risk predictions.</p>
+                        <div class="action-arrow" style="color: #8b5cf6; background: rgba(139,92,246,0.1);"><i class="fas fa-arrow-right"></i></div>
+                    </a>
+                    <a href="{{ url_for('patient_lab_reports') }}" class="action-card-premium">
+                        <div class="action-icon" style="background: linear-gradient(135deg, #0ea5e9, #0284c7);"><i class="fas fa-flask"></i></div>
+                        <h3>Lab Reports Hub</h3>
+                        <p>View, upload and track all your lab tests, X-rays & radiology reports.</p>
+                        <div class="action-arrow" style="color: #0ea5e9; background: rgba(14,165,233,0.1);"><i class="fas fa-arrow-right"></i></div>
+                    </a>
+                    <a href="{{ url_for('patient_family') }}" class="action-card-premium">
+                        <div class="action-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);"><i class="fas fa-users"></i></div>
+                        <h3>Family Accounts</h3>
+                        <p>Manage health records for your entire family from one account.</p>
+                        <div class="action-arrow" style="color: #f59e0b; background: rgba(245,158,11,0.1);"><i class="fas fa-arrow-right"></i></div>
+                    </a>
+                    <a href="{{ url_for('doctor_video_consult') }}" class="action-card-premium">
+                        <div class="action-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);"><i class="fas fa-video"></i></div>
+                        <h3>Video Consultation</h3>
+                        <p>Join a secure telemedicine session with your assigned doctor instantly.</p>
+                        <div class="action-arrow" style="color: #ef4444; background: rgba(239,68,68,0.1);"><i class="fas fa-arrow-right"></i></div>
+                    </a>
+                    <a href="{{ url_for('patient_health_card') }}" class="action-card-premium">
+                        <div class="action-icon" style="background: linear-gradient(135deg, #10b981, #059669);"><i class="fas fa-file-pdf"></i></div>
+                        <h3>Download Health Card</h3>
+                        <p>Get a complete PDF summary of your profile, EHR ID, and health data.</p>
+                        <div class="action-arrow" style="color: #10b981; background: rgba(16,185,129,0.1);"><i class="fas fa-download"></i></div>
+                    </a>
+                </div>
+
+                <!-- Wearables / IoT Vitals Panel -->
+                <div class="premium-card" style="margin-top: 24px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                        <h3 style="font-family:'Outfit'; font-size:1.3rem; display:flex; align-items:center; gap:10px;">
+                            <i class="fas fa-heartbeat" style="color:#ef4444;"></i> Live Wearable Vitals
+                        </h3>
+                        <div style="display:flex; align-items:center; gap:8px; background:rgba(16,185,129,0.1); color:#10b981; padding:5px 12px; border-radius:20px; font-size:0.8rem; font-weight:700;">
+                            <span id="wearable-dot" style="width:8px;height:8px;background:#10b981;border-radius:50%;display:inline-block;animation:pulse-dot 1.5s infinite;"></span> Synced
+                        </div>
+                    </div>
+                    <div class="wearable-grid">
+                        <div class="wearable-card" id="w-hr">
+                            <div class="wearable-icon" style="background:rgba(239,68,68,0.12);color:#ef4444;"><i class="fas fa-heart"></i></div>
+                            <div class="wearable-val" id="hr-val">72</div>
+                            <div class="wearable-label">Heart Rate<br><small>bpm</small></div>
+                        </div>
+                        <div class="wearable-card" id="w-spo2">
+                            <div class="wearable-icon" style="background:rgba(14,165,233,0.12);color:#0ea5e9;"><i class="fas fa-lungs"></i></div>
+                            <div class="wearable-val" id="spo2-val">98</div>
+                            <div class="wearable-label">SpO₂<br><small>%</small></div>
+                        </div>
+                        <div class="wearable-card" id="w-steps">
+                            <div class="wearable-icon" style="background:rgba(16,185,129,0.12);color:#10b981;"><i class="fas fa-walking"></i></div>
+                            <div class="wearable-val" id="steps-val">6,240</div>
+                            <div class="wearable-label">Steps Today<br><small>goal: 10k</small></div>
+                        </div>
+                        <div class="wearable-card" id="w-temp">
+                            <div class="wearable-icon" style="background:rgba(245,158,11,0.12);color:#f59e0b;"><i class="fas fa-thermometer-half"></i></div>
+                            <div class="wearable-val" id="temp-val">36.6</div>
+                            <div class="wearable-label">Temperature<br><small>°C</small></div>
+                        </div>
+                        <div class="wearable-card" id="w-bp">
+                            <div class="wearable-icon" style="background:rgba(139,92,246,0.12);color:#8b5cf6;"><i class="fas fa-tachometer-alt"></i></div>
+                            <div class="wearable-val" id="bp-val">118/76</div>
+                            <div class="wearable-label">Blood Pressure<br><small>mmHg</small></div>
+                        </div>
+                        <div class="wearable-card" id="w-sleep">
+                            <div class="wearable-icon" style="background:rgba(15,23,42,0.1);color:#334155;"><i class="fas fa-moon"></i></div>
+                            <div class="wearable-val" id="sleep-val">7.2</div>
+                            <div class="wearable-label">Sleep Last Night<br><small>hours</small></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Health Activity Timeline -->
+                <div class="premium-card" style="margin-top: 24px; padding: 25px 20px;">
+                    <h3 style="font-size: 1.3rem; margin-bottom: 20px; font-family: 'Outfit';"><i class="fas fa-history" style="color: var(--secondary-color);"></i> Recent Activity</h3>
+                    <div style="position: relative; padding-left: 20px; border-left: 2px solid var(--glass-border);">
+                        <!-- Item 1 -->
+                        <div style="position: relative; margin-bottom: 20px;">
+                            <div style="position: absolute; left: -26px; top: 0; width: 10px; height: 10px; border-radius: 50%; background: #3b82f6; border: 2px solid white;"></div>
+                            <p style="font-size: 0.8rem; color: #3b82f6; font-weight: 600; margin-bottom: 3px;">Today, 10:00 AM</p>
+                            <h4 style="font-size: 0.95rem; margin-bottom: 3px;">Vitals Synced Successfully</h4>
+                            <p style="font-size: 0.85rem; color: var(--text-color-light);">Apple Watch health data was successfully synchronized with your EHR.</p>
+                        </div>
+                        <!-- Item 2 -->
+                        <div style="position: relative; margin-bottom: 20px;">
+                            <div style="position: absolute; left: -26px; top: 0; width: 10px; height: 10px; border-radius: 50%; background: #10b981; border: 2px solid white;"></div>
+                            <p style="font-size: 0.8rem; color: #10b981; font-weight: 600; margin-bottom: 3px;">Yesterday, 04:30 PM</p>
+                            <h4 style="font-size: 0.95rem; margin-bottom: 3px;">E-Prescription Renewed</h4>
+                            <p style="font-size: 0.85rem; color: var(--text-color-light);">Dr. Priya Ramesh renewed your prescription for Metformin 500mg.</p>
+                        </div>
+                        <!-- Item 3 -->
+                        <div style="position: relative;">
+                            <div style="position: absolute; left: -26px; top: 0; width: 10px; height: 10px; border-radius: 50%; background: #f59e0b; border: 2px solid white;"></div>
+                            <p style="font-size: 0.8rem; color: #f59e0b; font-weight: 600; margin-bottom: 3px;">Oct 25, 2024</p>
+                            <h4 style="font-size: 0.95rem; margin-bottom: 3px;">Lab Report Uploaded</h4>
+                            <p style="font-size: 0.85rem; color: var(--text-color-light);">Complete Blood Count (CBC) report was uploaded by Govt General Hospital.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Sidebar features -->
+            <div class="side-column">
+                
+                <!-- Health Score -->
+                <div class="premium-card" style="padding: 25px 20px;">
+                    <h3 style="text-align: center; font-size: 1.1rem; color: var(--text-color-light); text-transform: uppercase; letter-spacing: 1px;">Overall Health Score</h3>
+                    <div class="score-container">
+                        <div class="health-score-ring">
+                            <svg width="160" height="160" viewBox="0 0 160 160">
+                                <defs>
+                                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#10b981" />
+                                        <stop offset="100%" stop-color="#3b82f6" />
+                                    </linearGradient>
+                                </defs>
+                                <circle class="bg" cx="80" cy="80" r="70"></circle>
+                                <circle class="progress" cx="80" cy="80" r="70" id="score-circle"></circle>
+                            </svg>
+                            <div class="score-value">
+                                <span>88</span>
+                                <span>Excellent</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p style="text-align: center; font-size: 0.85rem; color: var(--text-color-light); margin-top: 10px;">Based on recent vitals & checkups. Keep it up!</p>
+                </div>
+
+                <!-- Upcoming Appointment -->
+                <div class="premium-card timeline-section" style="margin-top: 24px; padding: 25px 20px;">
+                    <h3 style="margin-bottom:15px;"><i class="fas fa-calendar-alt"></i> Next Appointment</h3>
+                    <div class="med-item" style="flex-direction: column; align-items: flex-start;">
+                        <div style="display: flex; gap: 15px; align-items: center; width: 100%;">
+                            <div class="med-icon" style="background:rgba(59,130,246,0.1);color:#3b82f6;"><i class="fas fa-user-md"></i></div>
+                            <div class="med-details">
+                                <h4>Dr. Priya Ramesh</h4>
+                                <p>Cardiology Consultation</p>
+                            </div>
+                        </div>
+                        <div style="margin-top: 15px; width: 100%; display: flex; justify-content: space-between; align-items: center;">
+                            <div style="color: var(--text-heading); font-weight: 600; font-size: 0.9rem;">
+                                <i class="fas fa-clock" style="color: #f59e0b;"></i> Tomorrow, 10:00 AM
+                            </div>
+                            <button style="padding: 6px 12px; background: var(--secondary-color); color: white; border: none; border-radius: 8px; font-weight: 500; cursor: pointer;">Reschedule</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Health Goals -->
+                <div class="premium-card timeline-section" style="margin-top: 24px; padding: 25px 20px;">
+                    <h3 style="margin-bottom:20px;"><i class="fas fa-bullseye"></i> Daily Goals</h3>
+                    
+                    <div style="margin-bottom: 15px;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:0.85rem; font-weight:600;">
+                            <span><i class="fas fa-tint" style="color:#0ea5e9;"></i> Water Intake</span>
+                            <span>1.5L / 2.5L</span>
+                        </div>
+                        <div style="height: 8px; background: rgba(14,165,233,0.1); border-radius: 4px; overflow: hidden;">
+                            <div style="width: 60%; height: 100%; background: #0ea5e9; border-radius: 4px;"></div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 15px;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:0.85rem; font-weight:600;">
+                            <span><i class="fas fa-walking" style="color:#10b981;"></i> Steps</span>
+                            <span>6,240 / 10k</span>
+                        </div>
+                        <div style="height: 8px; background: rgba(16,185,129,0.1); border-radius: 4px; overflow: hidden;">
+                            <div style="width: 62%; height: 100%; background: #10b981; border-radius: 4px;"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:0.85rem; font-weight:600;">
+                            <span><i class="fas fa-moon" style="color:#8b5cf6;"></i> Sleep</span>
+                            <span>7.2h / 8h</span>
+                        </div>
+                        <div style="height: 8px; background: rgba(139,92,246,0.1); border-radius: 4px; overflow: hidden;">
+                            <div style="width: 90%; height: 100%; background: #8b5cf6; border-radius: 4px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medication Reminder Panel -->
+                <div class="premium-card timeline-section" style="margin-top: 24px; padding: 25px 20px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+                        <h3 style="margin:0;"><i class="fas fa-pills"></i> Medication Reminders</h3>
+                        <button onclick="requestNotifPermission()" id="notif-enable-btn" style="padding:6px 12px;background:rgba(16,185,129,0.1);color:#10b981;border:1px solid rgba(16,185,129,0.3);border-radius:20px;font-size:0.75rem;font-weight:700;cursor:pointer;transition:0.2s;" title="Enable browser notifications">
+                            <i class="fas fa-bell"></i> Enable Alerts
+                        </button>
+                    </div>
+
+                    <div class="med-item" style="cursor:pointer;" onclick="toggleMedCheck(this)">
+                        <div class="med-icon" id="med-check-1"><i class="fas fa-capsules"></i></div>
+                        <div class="med-details" style="flex:1;">
+                            <h4>Metformin 500mg</h4>
+                            <p>1 Pill • After Breakfast • <span style="color:#f59e0b;font-weight:600;">8:30 AM</span></p>
+                        </div>
+                        <span class="med-status-badge" style="background:rgba(16,185,129,0.1);color:#10b981;padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:700;">✓ Taken</span>
+                    </div>
+                    <div class="med-item" style="cursor:pointer;" onclick="toggleMedCheck(this)">
+                        <div class="med-icon" style="background: rgba(245,158,11,0.1); color: #f59e0b;"><i class="fas fa-tablets"></i></div>
+                        <div class="med-details" style="flex:1;">
+                            <h4>Amlodipine 5mg</h4>
+                            <p>1 Pill • Before Sleep • <span style="color:#ef4444;font-weight:600;">10:00 PM</span></p>
+                        </div>
+                        <span class="med-status-badge" style="background:rgba(239,68,68,0.1);color:#ef4444;padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:700;">Pending</span>
+                    </div>
+                    <div class="med-item" style="cursor:pointer;" onclick="toggleMedCheck(this)">
+                        <div class="med-icon" style="background: rgba(139,92,246,0.1); color: #8b5cf6;"><i class="fas fa-pills"></i></div>
+                        <div class="med-details" style="flex:1;">
+                            <h4>Vitamin D3 1000 IU</h4>
+                            <p>1 Cap • After Lunch • <span style="color:#f59e0b;font-weight:600;">1:00 PM</span></p>
+                        </div>
+                        <span class="med-status-badge" style="background:rgba(16,185,129,0.1);color:#10b981;padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:700;">✓ Taken</span>
+                    </div>
+
+                    <div style="margin-top:15px;padding-top:15px;border-top:1px solid var(--glass-border);display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:0.85rem;color:var(--text-color-light);">Next dose in: <strong id="next-dose-timer" style="color:var(--secondary-color);">Loading...</strong></span>
+                        <a href="{{ url_for('patient_record_view') }}" style="font-size:0.85rem;font-weight:600;color:var(--secondary-color);text-decoration:none;">Full History &rarr;</a>
+                    </div>
+                </div>
+
+                <!-- ABHA Integration Badge -->
+                <div class="premium-card" style="margin-top: 24px; padding: 0; overflow: hidden;">
+                    <div style="background: linear-gradient(135deg, #0f766e, #0d9488); padding: 15px 20px; color: white;">
+                        <h4 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; color: rgba(255,255,255,0.85);"><i class="fas fa-id-badge"></i> ABHA — Ayushman Bharat</h4>
+                        <div style="font-size: 1.1rem; font-weight: 700; font-family: 'Outfit';">Health Account</div>
+                    </div>
+                    <div style="padding: 20px;">
+                        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+                            <div style="width:12px;height:12px;border-radius:50%;background:#f59e0b;"></div>
+                            <span style="font-size:0.9rem;color:var(--text-color-light);">ABHA ID not linked yet</span>
+                        </div>
+                        <a href="{{ url_for('abha_integration') }}" style="display:block;text-align:center;padding:10px;background:linear-gradient(135deg,rgba(13,148,136,0.15),rgba(13,148,136,0.05));color:#0d9488;border:1px solid rgba(13,148,136,0.3);border-radius:8px;font-weight:700;font-size:0.9rem;text-decoration:none;transition:0.2s;">
+                            <i class="fas fa-link"></i> Link / Create ABHA ID
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Next Appointment Alert -->
+                <div class="premium-card" style="margin-top: 24px; padding: 0; overflow: hidden;">
+                    <div style="background: linear-gradient(135deg, var(--secondary-color), #1e3a5f); padding: 15px 20px; color: white;">
+                        <h4 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; color: rgba(255,255,255,0.8);"><i class="far fa-calendar-alt"></i> Upcoming Visit</h4>
+                        <div style="font-size: 1.3rem; font-weight: 700; font-family: 'Outfit';">Tomorrow, 10:30 AM</div>
+                    </div>
+                    <div style="padding: 20px;">
+                        <div style="font-weight: 600; margin-bottom: 5px;">Dr. Ramesh Kumar</div>
+                        <div style="font-size: 0.85rem; color: var(--text-color-light); margin-bottom: 15px;"><i class="fas fa-stethoscope"></i> General Physician • Chennai GH</div>
+                        <button onclick="window.location.href='{{ url_for('patient_appointment_book') }}'" style="width: 100%; padding: 10px; background: rgba(37,99,235,0.1); color: var(--secondary-color); border: 1px solid rgba(37,99,235,0.2); border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;">Reschedule</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    {% include 'global_features.html' %}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. Generate Stylish QR
+            const qrContainer = document.getElementById("patient-qrcode");
+            if (qrContainer) {
+                new QRCode(qrContainer, {
+                    text: "{{ patient.get('ehr_id', 'EHR-XXXX-1234') }}",
+                    width: 85,
+                    height: 85,
+                    colorDark : "#0f172a",
+                    colorLight : "#ffffff",
+                    correctLevel : QRCode.CorrectLevel.H
+                });
+            }
+
+            // 2. Animate Health Score Ring
+            setTimeout(() => {
+                const circle = document.getElementById('score-circle');
+                if (circle) {
+                    const radius = circle.r.baseVal.value;
+                    const circumference = radius * 2 * Math.PI;
+                    const score = 88; // 88%
+                    const offset = circumference - (score / 100) * circumference;
+                    circle.style.strokeDashoffset = offset;
+                }
+            }, 500);
+
+            // 3. Premium Chart.js initialization
+            const ctx = document.getElementById('healthChart');
+            if (ctx) {
+                const chartCtx = ctx.getContext('2d');
+                
+                // Advanced Gradients
+                const gradBP = chartCtx.createLinearGradient(0, 0, 0, 300);
+                gradBP.addColorStop(0, 'rgba(239, 68, 68, 0.5)'); // Red-500
+                gradBP.addColorStop(1, 'rgba(239, 68, 68, 0.0)');
+                
+                const gradSugar = chartCtx.createLinearGradient(0, 0, 0, 300);
+                gradSugar.addColorStop(0, 'rgba(37, 99, 235, 0.5)'); // Blue-600
+                gradSugar.addColorStop(1, 'rgba(37, 99, 235, 0.0)');
+
+                // Chart defaults for premium look
+                Chart.defaults.font.family = "'Poppins', sans-serif";
+                Chart.defaults.color = '#64748b';
+
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        datasets: [
+                            {
+                                label: 'Systolic BP (mmHg)',
+                                data: [132, 128, 125, 124, 120, 118],
+                                borderColor: '#ef4444',
+                                backgroundColor: gradBP,
+                                borderWidth: 3,
+                                pointBackgroundColor: '#fff',
+                                pointBorderColor: '#ef4444',
+                                pointBorderWidth: 2,
+                                pointRadius: 4,
+                                pointHoverRadius: 7,
+                                pointHoverBackgroundColor: '#ef4444',
+                                pointHoverBorderColor: '#fff',
+                                pointHoverBorderWidth: 2,
+                                tension: 0.4,
+                                fill: true
+                            },
+                            {
+                                label: 'Fasting Sugar (mg/dL)',
+                                data: [142, 138, 130, 125, 115, 108],
+                                borderColor: '#2563eb',
+                                backgroundColor: gradSugar,
+                                borderWidth: 3,
+                                pointBackgroundColor: '#fff',
+                                pointBorderColor: '#2563eb',
+                                pointBorderWidth: 2,
+                                pointRadius: 4,
+                                pointHoverRadius: 7,
+                                pointHoverBackgroundColor: '#2563eb',
+                                pointHoverBorderColor: '#fff',
+                                pointHoverBorderWidth: 2,
+                                tension: 0.4,
+                                fill: true
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false,
+                        },
+                        animation: {
+                            duration: 2000,
+                            easing: 'easeOutQuart'
+                        },
+                        plugins: {
+                            legend: { 
+                                position: 'top',
+                                align: 'end',
+                                labels: { usePointStyle: true, boxWidth: 8, padding: 20, font: { weight: 500 } }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                                titleFont: { size: 14, family: 'Outfit', weight: 600 },
+                                bodyFont: { size: 13 },
+                                padding: 15,
+                                cornerRadius: 12,
+                                displayColors: true,
+                                usePointStyle: true,
+                                boxPadding: 6
+                            }
+                        },
+                        scales: {
+                            y: {
+                                grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false },
+                                border: { display: false }
+                            },
+                            x: {
+                                grid: { display: false },
+                                border: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+
+        // Wearable Live Simulation
+        function simulateWearables() {
+            const fluc = (val, range) => val + (Math.random() * range * 2 - range);
+            const hr = Math.round(fluc(72, 4));
+            const spo2 = Math.round(fluc(98, 1));
+            const temp = fluc(36.6, 0.2).toFixed(1);
+            document.getElementById('hr-val').textContent = hr;
+            document.getElementById('spo2-val').textContent = spo2;
+            document.getElementById('temp-val').textContent = temp;
+            // Colour heart rate card based on value
+            const hrCard = document.getElementById('w-hr');
+            hrCard.style.borderColor = (hr > 90 || hr < 55) ? 'rgba(239,68,68,0.4)' : 'rgba(255,255,255,0.4)';
+        }
+        setInterval(simulateWearables, 3000);
+
+        // Medication reminder countdown
+        function updateNextDoseTimer() {
+            const now = new Date();
+            const target = new Date();
+            target.setHours(22, 0, 0, 0); // 10 PM dose
+            if (now > target) target.setDate(target.getDate() + 1);
+            const diff = target - now;
+            const h = Math.floor(diff / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            const el = document.getElementById('next-dose-timer');
+            if (el) el.textContent = `${h}h ${m}m`;
+        }
+        updateNextDoseTimer();
+        setInterval(updateNextDoseTimer, 60000);
+
+        // Med check toggle
+        function toggleMedCheck(el) {
+            const badge = el.querySelector('.med-status-badge');
+            if (!badge) return;
+            if (badge.textContent.includes('✓')) {
+                badge.textContent = 'Pending';
+                badge.style.background = 'rgba(239,68,68,0.1)';
+                badge.style.color = '#ef4444';
+            } else {
+                badge.textContent = '✓ Taken';
+                badge.style.background = 'rgba(16,185,129,0.1)';
+                badge.style.color = '#10b981';
+                if (Notification.permission === 'granted') {
+                    new Notification('✅ Medication Taken!', { body: 'Great job keeping up with your meds!', icon: '/static/img/tn_logo.svg' });
+                }
+            }
+        }
+
+        // Browser notification permission
+        function requestNotifPermission() {
+            if ('Notification' in window) {
+                Notification.requestPermission().then(p => {
+                    const btn = document.getElementById('notif-enable-btn');
+                    if (p === 'granted') {
+                        btn.innerHTML = '<i class="fas fa-bell"></i> Alerts ON';
+                        btn.style.background = 'rgba(16,185,129,0.2)';
+                        new Notification('🔔 EHR Reminders Active', { body: 'You will be notified for each medication dose.' });
+                    } else {
+                        btn.innerHTML = '<i class="fas fa-bell-slash"></i> Blocked';
+                    }
+                });
+            }
+        }
+
+        function downloadPDF() {
+            const element = document.getElementById('dashboard-content');
+            const opt = {
+              margin:       [15, 15, 15, 15],
+              filename:     'EHR_Health_Summary.pdf',
+              image:        { type: 'jpeg', quality: 0.98 },
+              html2canvas:  { scale: 2, useCORS: true, backgroundColor: '#f8fafc' },
+              jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            
+            // Add a temporary class to fix grid layouts for PDF rendering if needed
+            element.style.width = '1000px'; 
+            
+            html2pdf().set(opt).from(element).save().then(() => {
+                element.style.width = 'auto'; // Reset width
+            });
+        }
+    </script>
+</body>
+</html>

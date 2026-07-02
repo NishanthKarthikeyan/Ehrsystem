@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Support - EHR Management System</title>
+    
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <!-- Embedded CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+    {% include '_header.html' %}
+
+
+    <!-- Page Header Banner -->
+    <div class="page-header-card" style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4f46e5 100%);">
+        <div class="page-header-inner">
+            <div class="page-header-icon"><i class="fas fa-headset"></i></div>
+            <div class="page-header-text">
+                <div class="page-header-breadcrumb">
+                    <a href="{{ url_for('home') }}">Home</a>
+                    <i class="fas fa-chevron-right"></i>
+                    <span>Support</span>
+                </div>
+                <h1>Help & <span>Support</span> Center</h1>
+                <p>Find instant answers, contact our team, or browse our FAQs. We're here to help you 24/7.</p>
+                <div class="page-header-badge"><i class="fas fa-clock"></i> 24/7 Citizen Helpline Available</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Content Starts Here -->
+    <main class="container">
+        
+        <section class="support-section">
+            <h1 class="section-title">Support and Help Center</h1>
+            <p class="section-subtitle">Find answers to common questions and get in touch with our support team.</p>
+            
+            <div class="support-card-grid">
+                <div class="support-card">
+                    <h3><i class="fas fa-search"></i> Self-Service Help</h3>
+                    <p>Search our comprehensive knowledge base and find instant answers to your questions.</p>
+                    <ul>
+                        <li><i class="fas fa-check-circle"></i> Extensive FAQ section below</li>
+                        <li><i class="fas fa-check-circle"></i> Step-by-step user guides</li>
+                        <li><i class="fas fa-check-circle"></i> Video tutorials (coming soon)</li>
+                    </ul>
+                    <a href="#faq" class="support-card-link">Browse FAQs</a>
+                </div>
+
+                <div class="support-card">
+                    <h3><i class="fas fa-headset"></i> Contact Support</h3>
+                    <p>Our dedicated support team is here to assist you with any inquiries or issues.</p>
+                    <ul>
+                        <li><i class="fas fa-phone-alt"></i> Phone: +91 9876543210 <br><small>(Mon-Fri, 9AM-6PM)</small></li>
+                        <li><i class="fas fa-envelope"></i> Email: support@tngovehr.in</li>
+                        <li><i class="fas fa-calendar-check"></i> Avg. Response: 24-48 hours</li>
+                    </ul>
+                    <a href="mailto:support@tngovehr.in" class="support-card-link">Send an Email</a>
+                </div>
+                
+                <div class="support-card">
+                    <h3><i class="fas fa-bug"></i> Report a Technical Issue</h3>
+                    <p>Encountering a bug or technical problem? Let us know so we can fix it.</p>
+                    <ul>
+                        <li><i class="fas fa-check-circle"></i> Secure form for issue submission</li>
+                        <li><i class="fas fa-check-circle"></i> Track the status of your report</li>
+                        <li><i class="fas fa-check-circle"></i> Direct contact from technical team</li>
+                    </ul>
+                    <a href="#" class="support-card-link">Submit a Report</a>
+                </div>
+            </div>
+            
+            <section class="emergency-section">
+                <h3><i class="fas fa-exclamation-triangle"></i> For Medical Emergencies</h3>
+                <p>If you are experiencing a medical emergency, please use these contact numbers immediately. This is not for technical support.</p>
+                <div class="emergency-numbers">
+                    <span><i class="fas fa-phone-volume"></i> 108 (Ambulance)</span> &nbsp;&nbsp;
+                    <span><i class="fas fa-phone-volume"></i> 102 (Women & Children)</span>
+                </div>
+            </section>
+            
+            <div id="faq" class="faq-section">
+                <h2 class="section-title">Frequently Asked Questions (FAQs)</h2>
+                <div class="faq-accordion">
+                    <details class="faq-item">
+                        <summary>How do I register for an account?</summary>
+                        <div class="faq-content">
+                            <p>You can register by clicking "Login" in the top corner, then selecting "Patient Login." On that page, you'll find a link to "Register here." You will need your Aadhaar number and a valid mobile number to receive an OTP.</p>
+                        </div>
+                    </details>
+                    <details class="faq-item">
+                        <summary>Is my health data secure?</summary>
+                        <div class="faq-content">
+                            <p>Yes, your data's security is our top priority. We use advanced encryption and robust security protocols to protect all sensitive information. Your health records are stored in a secure cloud environment and are compliant with national data privacy standards.</p>
+                        </div>
+                    </details>
+                    <details class="faq-item">
+                        <summary>How can I share my health records with a doctor?</summary>
+                        <div class="faq-content">
+                            <p>Once you are logged into your patient dashboard, you will have an option to "Share Records." This will generate a secure, time-limited access code that you can provide to any doctor registered with our system. You can revoke this access at any time.</p>
+                        </div>
+                    </details>
+                    <details class="faq-item">
+                        <summary>What should I do if I forget my password?</summary>
+                        <div class="faq-content">
+                            <p>On the "Patient Login" page, click the "Forgot Password?" link. You will be prompted to enter your registered email address. A secure link will be sent to you to reset your password.</p>
+                        </div>
+                    </details>
+                    <details class="faq-item">
+                        <summary>Can I access my child's or parent's health records?</summary>
+                        <div class="faq-content">
+                            <p>Yes, we are developing a "Family" feature. You will be able to add dependents (like minor children or elderly parents) to your account. This will require a one-time verification process with their consent to link the accounts.</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    <!-- Page Content Ends Here -->
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-about">
+                <div class="footer-logo">
+                    <img src="{{ url_for('static', filename='img/tn_logo.svg') }}" alt="Tamil Nadu Government Logo" />
+                    <h3>Government of Tamil Nadu</h3>
+                </div>
+                <p>Providing accessible and secure healthcare solutions for all citizens through innovative technology.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('home') }}">Home</a></li>
+                    <li><a href="{{ url_for('about') }}">About </a></li>
+                    <li><a href="{{ url_for('patient_register') }}">Patient Registration</a></li>
+                    <li><a href="{{ url_for('doctor_login') }}">Doctor Login</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="support.html#faq">FAQs</a></li>
+                    <li><a href="{{ url_for('support_page') }}">Help Center</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Contact</h4>
+                <ul>
+                    <li><i class="fas fa-phone"></i> +91 9876543210</li>
+                    <li><i class="fas fa-envelope"></i> ehrsystem2k25@gmail.com</li>
+                    <li><i class="fas fa-map-marker-alt"></i> Health Department, Chennai</li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            &copy; 2025 Government of Tamil Nadu. All Rights Reserved.
+        </div>
+    </footer>
+
+    <!-- Embedded JS for mobile menu -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuToggle = document.querySelector('.mobile-menu-toggle');
+            const headerRight = document.querySelector('.header-right');
+
+            if (menuToggle && headerRight) {
+                menuToggle.addEventListener('click', () => {
+                    headerRight.classList.toggle('is-open');
+                    const icon = menuToggle.querySelector('i');
+                    icon.classList.toggle('fa-bars');
+                    icon.classList.toggle('fa-times');
+                });
+            }
+        });
+    </script>
+    {% include 'global_features.html' %}
+</body>
+</html>

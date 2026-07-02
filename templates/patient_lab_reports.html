@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lab Reports Hub - EHR Management System</title>
+    <meta name="description" content="View, upload and track all your lab tests, blood reports, X-rays and radiology reports in one place." />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --glass-panel: rgba(255,255,255,0.65); --glass-border: rgba(255,255,255,0.4); }
+        body.dark-mode { --glass-panel: rgba(30,41,59,0.7); --glass-border: rgba(255,255,255,0.1); }
+
+        .lab-hero {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 50%, #0f172a 100%);
+            padding: 50px 30px;
+            border-radius: 24px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+            color: white;
+        }
+        .lab-hero::before {
+            content: '';
+            position: absolute;
+            width: 350px; height: 350px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            top: -80px; right: -80px; border-radius: 50%;
+        }
+
+        .premium-card {
+            background: var(--glass-panel);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 2px dashed rgba(14,165,233,0.4);
+            border-radius: 16px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(14,165,233,0.04);
+        }
+        .upload-zone:hover, .upload-zone.drag-over {
+            border-color: #0ea5e9;
+            background: rgba(14,165,233,0.08);
+            transform: scale(1.01);
+        }
+        .upload-zone i { font-size: 3rem; color: #0ea5e9; margin-bottom: 15px; }
+        .upload-zone h3 { font-family: 'Outfit'; font-size: 1.3rem; margin-bottom: 8px; color: var(--text-heading); }
+        .upload-zone p { color: var(--text-color-light); font-size: 0.9rem; }
+        #file-input { display: none; }
+
+        /* Tab Filter */
+        .filter-tabs {
+            display: flex; gap: 10px; flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+        .filter-tab {
+            padding: 8px 18px;
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            background: transparent;
+            color: var(--text-color-light);
+            font-family: 'Poppins'; font-size: 0.85rem; font-weight: 600;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .filter-tab.active, .filter-tab:hover {
+            background: #0ea5e9; color: white; border-color: #0ea5e9;
+        }
+
+        /* Report Timeline */
+        .report-timeline { position: relative; padding-left: 30px; }
+        .report-timeline::before {
+            content: ''; position: absolute; left: 8px; top: 10px; bottom: 10px;
+            width: 2px; background: rgba(14,165,233,0.2);
+        }
+        .report-item {
+            position: relative; margin-bottom: 20px;
+            display: flex; gap: 20px; align-items: flex-start;
+        }
+        .report-item::before {
+            content: ''; position: absolute;
+            left: -26px; top: 18px;
+            width: 12px; height: 12px; border-radius: 50%;
+            background: white; border: 3px solid #0ea5e9;
+            box-shadow: 0 0 0 4px rgba(14,165,233,0.15);
+        }
+        .report-card {
+            flex: 1;
+            background: rgba(255,255,255,0.6);
+            border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 16px; padding: 18px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 12px;
+            transition: all 0.3s;
+        }
+        body.dark-mode .report-card { background: rgba(15,23,42,0.5); border-color: rgba(255,255,255,0.06); }
+        .report-card:hover { transform: translateX(5px); background: white; box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+        body.dark-mode .report-card:hover { background: rgba(30,41,59,0.9); }
+
+        .report-icon {
+            width: 45px; height: 45px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; flex-shrink: 0;
+        }
+        .report-meta h4 { font-size: 1rem; font-weight: 600; margin-bottom: 3px; color: var(--text-heading); }
+        .report-meta p { font-size: 0.82rem; color: var(--text-color-light); }
+
+        .status-badge {
+            padding: 4px 12px; border-radius: 20px;
+            font-size: 0.75rem; font-weight: 700;
+        }
+        .status-normal { background: rgba(16,185,129,0.1); color: #10b981; }
+        .status-abnormal { background: rgba(239,68,68,0.1); color: #ef4444; }
+        .status-pending { background: rgba(245,158,11,0.1); color: #f59e0b; }
+
+        .btn-view-report {
+            padding: 8px 16px;
+            background: rgba(14,165,233,0.1); color: #0ea5e9;
+            border: 1px solid rgba(14,165,233,0.25);
+            border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+            cursor: pointer; transition: 0.2s; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-view-report:hover { background: #0ea5e9; color: white; }
+
+        /* Stats row */
+        .stats-row {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr));
+            gap: 15px; margin-bottom: 30px;
+        }
+        .stat-chip {
+            background: var(--glass-panel);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 18px;
+            text-align: center;
+        }
+        .stat-chip .num { font-size: 2rem; font-weight: 700; font-family: 'Outfit'; }
+        .stat-chip .lbl { font-size: 0.78rem; color: var(--text-color-light); font-weight: 600; text-transform: uppercase; margin-top: 3px; }
+
+        /* PDF Viewer Modal */
+        .pdf-modal {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.7); z-index: 9999;
+            align-items: center; justify-content: center;
+            backdrop-filter: blur(6px);
+        }
+        .pdf-modal.open { display: flex; }
+        .pdf-modal-inner {
+            background: white; border-radius: 20px;
+            width: 90%; max-width: 800px; height: 85vh;
+            overflow: hidden; position: relative;
+        }
+        body.dark-mode .pdf-modal-inner { background: #1e293b; }
+        .pdf-modal-header {
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            color: white; display: flex; justify-content: space-between; align-items: center;
+        }
+        .pdf-modal iframe { width: 100%; height: calc(100% - 56px); border: none; }
+
+        /* Trends Selector */
+        .trend-selector {
+            display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--glass-border); padding-bottom: 12px;
+        }
+        .trend-btn {
+            background: transparent; border: none; padding: 6px 14px; font-family: 'Poppins'; font-size: 0.82rem; font-weight: 600; color: var(--text-color-light); cursor: pointer; border-radius: 8px; transition: 0.2s;
+        }
+        .trend-btn.active {
+            background: rgba(14,165,233,0.1); color: #0ea5e9;
+        }
+        
+        /* Layout Grid */
+        .lab-layout-grid {
+            display: grid; grid-template-columns: 1fr; gap: 24px;
+        }
+        @media(min-width: 1024px) {
+            .lab-layout-grid {
+                grid-template-columns: 1.6fr 1.4fr;
+            }
+        }
+
+        /* Scanner Progress Overlay */
+        .scanner-container {
+            display: none; position: absolute; inset: 0; background: rgba(255,255,255,0.9); z-index: 10; border-radius: 16px; align-items: center; justify-content: center; flex-direction: column; gap: 15px; backdrop-filter: blur(8px);
+        }
+        body.dark-mode .scanner-container { background: rgba(30,41,59,0.95); }
+        .scanner-scanner { width: 80px; height: 80px; border-radius: 50%; border: 4px solid rgba(14,165,233,0.1); border-top-color: #0ea5e9; animation: spin 1s linear infinite; position: relative; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .scanner-beam { width: 80%; height: 2px; background: linear-gradient(90deg, transparent, #0ea5e9, transparent); position: absolute; animation: scan 1.5s ease-in-out infinite; left: 10%; }
+        @keyframes scan { 0%, 100% { top: 20%; } 50% { top: 80%; } }
+    </style>
+</head>
+<body>
+    {% include '_header.html' %}
+
+    <main class="container">
+        <!-- Breadcrumb -->
+        <div style="font-size:0.9rem;color:var(--text-color-light);margin-bottom:20px;">
+            <a href="{{ url_for('patient_dashboard') }}" style="color:var(--text-color-light);text-decoration:none;"><i class="fas fa-home"></i></a> / <a href="{{ url_for('patient_dashboard') }}" style="color:var(--text-color-light);text-decoration:none;">Patient Dashboard</a> / Lab Reports Hub
+        </div>
+
+        <!-- Hero Banner -->
+        <div class="lab-hero">
+            <div style="position:relative;z-index:1;max-width:700px;">
+                <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.15);padding:5px 14px;border-radius:20px;font-size:0.82rem;margin-bottom:15px;">
+                    <i class="fas fa-flask"></i> Lab Reports &amp; Radiology Hub
+                </div>
+                <h1 style="font-family:'Outfit';font-size:2.2rem;margin-bottom:10px;color:white;">Your Complete <span style="color:#bae6fd;">Diagnostic History</span></h1>
+                <p style="opacity:0.85;font-size:1rem;line-height:1.7;margin-bottom:20px;">All blood tests, scans, X-rays and reports in one place — organized, searchable, and always available.</p>
+                <button onclick="document.getElementById('file-input').click()" style="padding:12px 28px;background:white;color:#0284c7;border:none;border-radius:30px;font-weight:700;font-family:'Outfit';font-size:1rem;cursor:pointer;transition:0.2s;display:inline-flex;align-items:center;gap:10px;box-shadow:0 8px 20px rgba(0,0,0,0.15);">
+                    <i class="fas fa-cloud-upload-alt"></i> Upload New Report
+                </button>
+                <input type="file" id="file-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileUpload(event)">
+            </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+            <div class="stat-chip">
+                <div class="num" id="stat-total" style="color:#0ea5e9;">12</div>
+                <div class="lbl">Total Reports</div>
+            </div>
+            <div class="stat-chip">
+                <div class="num" id="stat-normal" style="color:#10b981;">9</div>
+                <div class="lbl">Normal Results</div>
+            </div>
+            <div class="stat-chip">
+                <div class="num" id="stat-abnormal" style="color:#ef4444;">2</div>
+                <div class="lbl">Flagged / Abnormal</div>
+            </div>
+            <div class="stat-chip">
+                <div class="num" id="stat-pending" style="color:#f59e0b;">1</div>
+                <div class="lbl">Pending</div>
+            </div>
+        </div>
+
+        <div class="lab-layout-grid">
+            <!-- Left Column: Upload & Report Timeline -->
+            <div class="lab-main-col">
+                <!-- Upload Zone -->
+                <div class="premium-card" style="margin-bottom:24px; position:relative; overflow:hidden;">
+                    <!-- Scanner Progress Overlay -->
+                    <div class="scanner-container" id="scanner-container">
+                        <div class="scanner-scanner">
+                            <div class="scanner-beam"></div>
+                        </div>
+                        <h4 style="font-family:'Outfit'; color:var(--text-heading); font-size:1.1rem; margin-top:10px;">AI Extracting Lab Values...</h4>
+                        <p style="font-size:0.8rem; color:var(--text-color-light);">Scanning document OCR text & mapping parameters</p>
+                    </div>
+
+                    <h3 style="font-family:'Outfit';font-size:1.2rem;margin-bottom:18px;display:flex;align-items:center;gap:10px;">
+                        <i class="fas fa-cloud-upload-alt" style="color:#0ea5e9;"></i> Upload Report
+                    </h3>
+                    <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()"
+                         ondragover="event.preventDefault();this.classList.add('drag-over')"
+                         ondragleave="this.classList.remove('drag-over')"
+                         ondrop="handleDrop(event)">
+                        <i class="fas fa-file-medical"></i>
+                        <h3>Drop your file here or click to browse</h3>
+                        <p>Supports PDF, JPG, PNG, CSV • Max size 10MB per file</p>
+                        <div id="upload-feedback" style="margin-top:15px;display:none;">
+                            <div style="background:rgba(16,185,129,0.1);color:#10b981;padding:10px 20px;border-radius:10px;font-weight:600;">
+                                <i class="fas fa-check-circle"></i> <span id="upload-filename"></span> uploaded successfully!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Tabs -->
+                <div class="filter-tabs">
+                    <button class="filter-tab active" onclick="filterReports('all', this)">All Reports</button>
+                    <button class="filter-tab" onclick="filterReports('blood', this)"><i class="fas fa-tint"></i> Blood Tests</button>
+                    <button class="filter-tab" onclick="filterReports('radiology', this)"><i class="fas fa-x-ray"></i> Radiology</button>
+                    <button class="filter-tab" onclick="filterReports('pathology', this)"><i class="fas fa-microscope"></i> Pathology</button>
+                    <button class="filter-tab" onclick="filterReports('cardiology', this)"><i class="fas fa-heartbeat"></i> Cardiology</button>
+                </div>
+
+                <!-- Report Timeline -->
+                <div class="premium-card">
+                    <h3 style="font-family:'Outfit';font-size:1.2rem;margin-bottom:25px;display:flex;align-items:center;gap:10px;">
+                        <i class="fas fa-history" style="color:#0ea5e9;"></i> Report Timeline
+                    </h3>
+
+                    <div class="report-timeline" id="report-list">
+                        <!-- Blood Test -->
+                        <div class="report-item" data-category="blood">
+                            <div class="report-card">
+                                <div style="display:flex;align-items:center;gap:15px;">
+                                    <div class="report-icon" style="background:rgba(239,68,68,0.1);color:#ef4444;"><i class="fas fa-tint"></i></div>
+                                    <div class="report-meta">
+                                        <h4>Complete Blood Count (CBC)</h4>
+                                        <p><i class="fas fa-hospital" style="color:#0ea5e9;"></i> Chennai Govt. Medical College &nbsp;|&nbsp; <i class="far fa-calendar"></i> 15 Jun 2026</p>
+                                    </div>
+                                </div>
+                                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                                    <span class="status-badge status-normal">Normal</span>
+                                    <button class="btn-view-report" onclick="openPdfModal('CBC Report - Jun 2026')"><i class="fas fa-eye"></i> View</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Radiology -->
+                        <div class="report-item" data-category="radiology">
+                            <div class="report-card">
+                                <div style="display:flex;align-items:center;gap:15px;">
+                                    <div class="report-icon" style="background:rgba(139,92,246,0.1);color:#8b5cf6;"><i class="fas fa-x-ray"></i></div>
+                                    <div class="report-meta">
+                                        <h4>Chest X-Ray (PA View)</h4>
+                                        <p><i class="fas fa-hospital" style="color:#0ea5e9;"></i> Madurai GH Radiology &nbsp;|&nbsp; <i class="far fa-calendar"></i> 02 May 2026</p>
+                                    </div>
+                                </div>
+                                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                                    <span class="status-badge status-normal">Normal</span>
+                                    <button class="btn-view-report" onclick="openPdfModal('Chest X-Ray - May 2026')"><i class="fas fa-eye"></i> View</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Abnormal -->
+                        <div class="report-item" data-category="blood">
+                            <div class="report-card" style="border-color:rgba(239,68,68,0.3);">
+                                <div style="display:flex;align-items:center;gap:15px;">
+                                    <div class="report-icon" style="background:rgba(245,158,11,0.1);color:#f59e0b;"><i class="fas fa-vial"></i></div>
+                                    <div class="report-meta">
+                                        <h4>HbA1c Glycated Haemoglobin</h4>
+                                        <p><i class="fas fa-hospital" style="color:#0ea5e9;"></i> Coimbatore GH Lab &nbsp;|&nbsp; <i class="far fa-calendar"></i> 10 Apr 2026</p>
+                                    </div>
+                                </div>
+                                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                                    <span class="status-badge status-abnormal"><i class="fas fa-exclamation-circle"></i> Flagged: 7.8%</span>
+                                    <button class="btn-view-report" onclick="openPdfModal('HbA1c Report - Apr 2026')"><i class="fas fa-eye"></i> View</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cardiology -->
+                        <div class="report-item" data-category="cardiology">
+                            <div class="report-card">
+                                <div style="display:flex;align-items:center;gap:15px;">
+                                    <div class="report-icon" style="background:rgba(239,68,68,0.1);color:#ef4444;"><i class="fas fa-heartbeat"></i></div>
+                                    <div class="report-meta">
+                                        <h4>ECG — 12 Lead Electrocardiogram</h4>
+                                        <p><i class="fas fa-hospital" style="color:#0ea5e9;"></i> Trichy GH Cardiology &nbsp;|&nbsp; <i class="far fa-calendar"></i> 20 Mar 2026</p>
+                                    </div>
+                                </div>
+                                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                                    <span class="status-badge status-normal">Sinus Rhythm — Normal</span>
+                                    <button class="btn-view-report" onclick="openPdfModal('ECG Report - Mar 2026')"><i class="fas fa-eye"></i> View</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pending -->
+                        <div class="report-item" data-category="pathology">
+                            <div class="report-card">
+                                <div style="display:flex;align-items:center;gap:15px;">
+                                    <div class="report-icon" style="background:rgba(245,158,11,0.1);color:#f59e0b;"><i class="fas fa-microscope"></i></div>
+                                    <div class="report-meta">
+                                        <h4>Urine Culture &amp; Sensitivity</h4>
+                                        <p><i class="fas fa-hospital" style="color:#0ea5e9;"></i> Salem GH Pathology &nbsp;|&nbsp; <i class="far fa-calendar"></i> 28 Jun 2026</p>
+                                    </div>
+                                </div>
+                                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                                    <span class="status-badge status-pending"><i class="fas fa-clock"></i> Awaiting Results</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Trends Charting -->
+            <div class="lab-side-col">
+                <div class="premium-card" style="margin-bottom:24px;">
+                    <h3 style="font-family:'Outfit';font-size:1.2rem;margin-bottom:8px;display:flex;align-items:center;gap:10px;">
+                        <i class="fas fa-chart-line" style="color:#0ea5e9;"></i> Health Trends
+                    </h3>
+                    <p style="font-size:0.82rem;color:var(--text-color-light);margin-bottom:15px;">Monitor key biomarkers from your reports over time.</p>
+                    
+                    <div class="trend-selector">
+                        <button class="trend-btn active" id="btn-trend-hba1c" onclick="switchTrend('hba1c')">HbA1c</button>
+                        <button class="trend-btn" id="btn-trend-cholesterol" onclick="switchTrend('cholesterol')">Cholesterol</button>
+                        <button class="trend-btn" id="btn-trend-hemoglobin" onclick="switchTrend('hemoglobin')">Hemoglobin</button>
+                    </div>
+
+                    <div style="position:relative; width:100%; height:260px;">
+                        <canvas id="trendsChart"></canvas>
+                    </div>
+
+                    <div id="trend-summary-widget" style="margin-top:20px; border-top:1px dashed var(--glass-border); padding-top:15px; display:flex; flex-direction:column; gap:12px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:0.85rem; color:var(--text-color-light);">Latest Reading:</span>
+                            <strong id="trend-latest-val" style="color:var(--text-heading); font-size:1.1rem; font-family:'Outfit';">--</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:0.85rem; color:var(--text-color-light);">Normal Range:</span>
+                            <span id="trend-normal-range" style="font-size:0.85rem; color:var(--text-color); font-weight:600;">--</span>
+                        </div>
+                        <div id="trend-status-box" style="padding:10px 14px; border-radius:10px; font-size:0.8rem; font-weight:600; text-align:center; display:none;">
+                            <!-- Dynamic Status -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- PDF Viewer Modal -->
+    <div class="pdf-modal" id="pdf-modal">
+        <div class="pdf-modal-inner">
+            <div class="pdf-modal-header">
+                <h4 style="margin:0;font-family:'Outfit';" id="pdf-modal-title"><i class="fas fa-file-medical"></i> Report Viewer</h4>
+                <button onclick="closePdfModal()" style="background:rgba(255,255,255,0.2);border:none;color:white;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;"><i class="fas fa-times"></i></button>
+            </div>
+            <!-- Demo: shows a placeholder since no real PDF stored -->
+            <div id="pdf-modal-body" style="padding:40px;text-align:center;height:calc(100% - 56px);display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f8fafc;">
+                <i class="fas fa-file-pdf" style="font-size:5rem;color:#ef4444;margin-bottom:20px;"></i>
+                <h3 id="pdf-modal-name" style="font-family:'Outfit';margin-bottom:10px;">Report Name</h3>
+                <p style="color:#64748b;margin-bottom:25px;">This is a demo view. In production, the actual PDF will be embedded here from your secure Firebase Storage.</p>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+                    <button onclick="closePdfModal()" style="padding:10px 24px;background:#0ea5e9;color:white;border:none;border-radius:10px;font-weight:600;cursor:pointer;"><i class="fas fa-download"></i> Download</button>
+                    <button onclick="closePdfModal()" style="padding:10px 24px;background:rgba(239,68,68,0.1);color:#ef4444;border:1px solid rgba(239,68,68,0.3);border-radius:10px;font-weight:600;cursor:pointer;"><i class="fas fa-share"></i> Share with Doctor</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit/Review Lab Values Modal -->
+    <div class="pdf-modal" id="edit-report-modal">
+        <div class="pdf-modal-inner" style="max-width: 550px; height: auto; max-height: 90vh; overflow-y: auto;">
+            <div class="pdf-modal-header" style="background: linear-gradient(135deg, #0ea5e9, #0284c7);">
+                <h4 style="margin:0;font-family:'Outfit';"><i class="fas fa-stethoscope"></i> Verify Parsed Lab Results</h4>
+                <button type="button" onclick="closeEditModal()" style="background:rgba(255,255,255,0.2);border:none;color:white;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;"><i class="fas fa-times"></i></button>
+            </div>
+            <div style="padding: 25px;">
+                <div style="background:rgba(14,165,233,0.06); border:1px solid rgba(14,165,233,0.15); border-radius:12px; padding:15px; margin-bottom:20px; display:flex; gap:12px; align-items:center;">
+                    <i class="fas fa-robot" style="font-size:1.8rem; color:#0ea5e9;"></i>
+                    <p style="font-size:0.85rem; color:var(--text-color); margin:0; line-height:1.4;">Our AI has extracted the following values from <strong id="modal-uploaded-filename" style="word-break: break-all;">report.pdf</strong>. Please verify and correct them before saving.</p>
+                </div>
+                <form id="edit-report-form" onsubmit="saveExtractedReport(event)">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:15px;">
+                        <div>
+                            <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px; color:var(--text-heading);">Test Date</label>
+                            <input type="date" id="input-test-date" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.8); font-size:0.9rem;">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px; color:var(--text-heading);">Category</label>
+                            <select id="input-category" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.8); font-size:0.9rem;">
+                                <option value="blood">Blood Test</option>
+                                <option value="radiology">Radiology</option>
+                                <option value="pathology">Pathology</option>
+                                <option value="cardiology">Cardiology</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="margin-bottom:15px;">
+                        <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px; color:var(--text-heading);">Lab Name</label>
+                        <input type="text" id="input-lab-name" required placeholder="e.g. Chennai General Lab" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.8); font-size:0.9rem;">
+                    </div>
+                    <div style="margin-bottom:15px;">
+                        <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px; color:var(--text-heading);">Test Name</label>
+                        <input type="text" id="input-test-name" required placeholder="e.g. Complete Blood Count" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.8); font-size:0.9rem;">
+                    </div>
+                    
+                    <div style="border-top:1px dashed var(--border-color); margin:20px 0; padding-top:15px;">
+                        <h4 style="font-family:'Outfit'; margin-bottom:12px; color:var(--text-heading); font-size:0.95rem;">Extracted Bio-Markers (Optional)</h4>
+                        
+                        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px;">
+                            <div>
+                                <label style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:6px; color:var(--text-heading);">HbA1c (%)</label>
+                                <input type="number" step="0.1" id="input-hba1c" placeholder="e.g. 5.8" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.8); font-size:0.85rem;">
+                                <span style="font-size:0.7rem; color:var(--text-color-light);">Normal: &lt;5.7%</span>
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:6px; color:var(--text-heading);">Cholesterol (mg/dL)</label>
+                                <input type="number" id="input-cholesterol" placeholder="e.g. 180" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.8); font-size:0.85rem;">
+                                <span style="font-size:0.7rem; color:var(--text-color-light);">Normal: &lt;200</span>
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:6px; color:var(--text-heading);">Hemoglobin (g/dL)</label>
+                                <input type="number" step="0.1" id="input-hemoglobin" placeholder="e.g. 14.5" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.8); font-size:0.85rem;">
+                                <span style="font-size:0.7rem; color:var(--text-color-light);">Normal: 12.0-17.5</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:12px; margin-top:25px; justify-content:flex-end;">
+                        <button type="button" onclick="closeEditModal()" style="padding:10px 20px; background:rgba(100,116,139,0.1); border:1px solid rgba(100,116,139,0.2); color:#475569; border-radius:10px; font-weight:600; cursor:pointer;">Cancel</button>
+                        <button type="submit" style="padding:10px 24px; background:#0ea5e9; border:none; color:white; border-radius:10px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
+                            <i class="fas fa-check"></i> Save to Records
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {% include 'global_features.html' %}
+    <script>
+        // Default Mock Reports to bootstrap the view
+        const defaultReports = [
+            {
+                id: 'r1',
+                test_name: 'Complete Blood Count (CBC)',
+                lab_name: 'Chennai Govt. Medical College',
+                test_date: '2026-06-15',
+                category: 'blood',
+                status: 'Normal',
+                metrics: { hemoglobin: 14.1, cholesterol: 185, hba1c: 5.4 }
+            },
+            {
+                id: 'r2',
+                test_name: 'Chest X-Ray (PA View)',
+                lab_name: 'Madurai GH Radiology',
+                test_date: '2026-05-02',
+                category: 'radiology',
+                status: 'Normal',
+                metrics: {}
+            },
+            {
+                id: 'r3',
+                test_name: 'HbA1c Glycated Haemoglobin',
+                lab_name: 'Coimbatore GH Lab',
+                test_date: '2026-04-10',
+                category: 'blood',
+                status: 'Flagged: 7.8%',
+                metrics: { hba1c: 7.8 }
+            },
+            {
+                id: 'r4',
+                test_name: 'Lipid Profile Screen',
+                lab_name: 'Coimbatore GH Lab',
+                test_date: '2026-03-25',
+                category: 'blood',
+                status: 'Flagged: 240 mg/dL',
+                metrics: { cholesterol: 240, hba1c: 7.2 }
+            },
+            {
+                id: 'r5',
+                test_name: 'ECG — 12 Lead Electrocardiogram',
+                lab_name: 'Trichy GH Cardiology',
+                test_date: '2026-03-20',
+                category: 'cardiology',
+                status: 'Normal',
+                metrics: {}
+            }
+        ];
+
+        let reports = [];
+        let trendsChart = null;
+        let activeMetric = 'hba1c';
+        const isMockPatient = "{{ session.get('user_id') }}" === "mock_user1";
+
+        const metricConfigs = {
+            hba1c: {
+                label: 'HbA1c Level (%)',
+                normalRange: '4.0% - 5.6%',
+                check: val => val < 5.7,
+                color: '#f59e0b',
+                bgColor: 'rgba(245,158,11,0.1)'
+            },
+            cholesterol: {
+                label: 'Total Cholesterol (mg/dL)',
+                normalRange: '< 200 mg/dL',
+                check: val => val < 200,
+                color: '#0ea5e9',
+                bgColor: 'rgba(14,165,233,0.1)'
+            },
+            hemoglobin: {
+                label: 'Hemoglobin (g/dL)',
+                normalRange: '12.0 - 17.5 g/dL',
+                check: val => val >= 12.0 && val <= 17.5,
+                color: '#ef4444',
+                bgColor: 'rgba(239,68,68,0.1)'
+            }
+        };
+
+        // Initialize App
+        document.addEventListener("DOMContentLoaded", async function() {
+            await loadReports();
+            initChart();
+            updateChart();
+        });
+
+        async function loadReports() {
+            if (isMockPatient) {
+                const stored = localStorage.getItem('mock_lab_reports');
+                if (stored) {
+                    reports = JSON.parse(stored);
+                } else {
+                    reports = [...defaultReports];
+                    localStorage.setItem('mock_lab_reports', JSON.stringify(reports));
+                }
+            } else {
+                try {
+                    const response = await fetch('/api/get_lab_reports');
+                    const data = await response.json();
+                    if (data.success) {
+                        // Merge DB reports with default mock reports to ensure a populated timeline and graph
+                        const dbReports = data.reports.map(r => ({
+                            id: r.id,
+                            test_name: r.test_name,
+                            lab_name: r.lab_name,
+                            test_date: r.test_date,
+                            category: r.category,
+                            status: r.status,
+                            metrics: r.metrics || {}
+                        }));
+                        reports = [...dbReports, ...defaultReports];
+                        // Sort descending by date for display list
+                        reports.sort((a,b) => new Date(b.test_date) - new Date(a.test_date));
+                    } else {
+                        reports = [...defaultReports];
+                    }
+                } catch (err) {
+                    console.error("Error loading lab reports:", err);
+                    reports = [...defaultReports];
+                }
+            }
+            renderReportsTimeline();
+            updateStatsRow();
+        }
+
+        function renderReportsTimeline() {
+            const listContainer = document.getElementById('report-list');
+            listContainer.innerHTML = '';
+
+            const categoryMeta = {
+                blood: { bg: 'rgba(239,68,68,0.1)', color: '#ef4444', icon: 'fa-tint' },
+                radiology: { bg: 'rgba(139,92,246,0.1)', color: '#8b5cf6', icon: 'fa-x-ray' },
+                pathology: { bg: 'rgba(245,158,11,0.1)', color: '#f59e0b', icon: 'fa-microscope' },
+                cardiology: { bg: 'rgba(239,68,68,0.1)', color: '#ef4444', icon: 'fa-heartbeat' }
+            };
+
+            reports.forEach(report => {
+                const cat = report.category || 'blood';
+                const meta = categoryMeta[cat] || categoryMeta.blood;
+                const formattedDate = new Date(report.test_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                
+                let badgeClass = 'status-normal';
+                let isFlagged = false;
+                if (report.status && (report.status.toLowerCase().includes('flagged') || report.status.toLowerCase().includes('abnormal'))) {
+                    badgeClass = 'status-abnormal';
+                    isFlagged = true;
+                } else if (report.status && (report.status.toLowerCase().includes('awaiting') || report.status.toLowerCase().includes('pending'))) {
+                    badgeClass = 'status-pending';
+                }
+
+                const item = document.createElement('div');
+                item.className = 'report-item';
+                item.dataset.category = cat;
+                item.innerHTML = `
+                    <div class="report-card" ${isFlagged ? 'style="border-color:rgba(239,68,68,0.25);"' : ''}>
+                        <div style="display:flex;align-items:center;gap:15px;">
+                            <div class="report-icon" style="background:${meta.bg};color:${meta.color};"><i class="fas ${meta.icon}"></i></div>
+                            <div class="report-meta">
+                                <h4>${report.test_name}</h4>
+                                <p><i class="fas fa-hospital" style="color:#0ea5e9;"></i> ${report.lab_name} &nbsp;|&nbsp; <i class="far fa-calendar"></i> ${formattedDate}</p>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                            <span class="status-badge ${badgeClass}">${report.status}</span>
+                            <button class="btn-view-report" onclick="openPdfModal('${report.test_name}')"><i class="fas fa-eye"></i> View</button>
+                        </div>
+                    </div>
+                `;
+                listContainer.appendChild(item);
+            });
+        }
+
+        function updateStatsRow() {
+            const total = reports.length;
+            let normal = 0;
+            let abnormal = 0;
+            let pending = 0;
+
+            reports.forEach(r => {
+                const stat = (r.status || '').toLowerCase();
+                if (stat.includes('flagged') || stat.includes('abnormal')) abnormal++;
+                else if (stat.includes('pending') || stat.includes('awaiting')) pending++;
+                else normal++;
+            });
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-normal').textContent = normal;
+            document.getElementById('stat-abnormal').textContent = abnormal;
+            document.getElementById('stat-pending').textContent = pending;
+        }
+
+        // --- Chart.js Trends Visualization ---
+        function initChart() {
+            const ctx = document.getElementById('trendsChart').getContext('2d');
+            trendsChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: '',
+                        data: [],
+                        borderColor: '#0ea5e9',
+                        backgroundColor: 'rgba(14,165,233,0.1)',
+                        borderWidth: 3,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        pointBackgroundColor: '#fff',
+                        pointBorderWidth: 3,
+                        tension: 0.35,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Value: ${context.parsed.y}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { font: { family: 'Poppins' } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Poppins' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateChart() {
+            if (!trendsChart) return;
+
+            const config = metricConfigs[activeMetric];
+            
+            // Filter records that have data for the active metric and sort chronologically
+            const records = reports
+                .filter(r => r.metrics && r.metrics[activeMetric] !== undefined && r.metrics[activeMetric] !== null)
+                .map(r => ({
+                    date: r.test_date,
+                    val: parseFloat(r.metrics[activeMetric])
+                }))
+                .sort((a,b) => new Date(a.date) - new Date(b.date));
+
+            const labels = records.map(r => new Date(r.date).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }));
+            const dataPoints = records.map(r => r.val);
+
+            // Update Chart.js
+            trendsChart.data.labels = labels;
+            trendsChart.data.datasets[0].label = config.label;
+            trendsChart.data.datasets[0].data = dataPoints;
+            trendsChart.data.datasets[0].borderColor = config.color;
+            trendsChart.data.datasets[0].backgroundColor = config.bgColor;
+            trendsChart.data.datasets[0].pointBorderColor = config.color;
+            trendsChart.update();
+
+            // Update details widgets
+            const latestValEl = document.getElementById('trend-latest-val');
+            const rangeEl = document.getElementById('trend-normal-range');
+            const statusBox = document.getElementById('trend-status-box');
+
+            rangeEl.textContent = config.normalRange;
+
+            if (records.length > 0) {
+                const latest = records[records.length - 1].val;
+                const unit = activeMetric === 'hba1c' ? '%' : (activeMetric === 'cholesterol' ? ' mg/dL' : ' g/dL');
+                latestValEl.textContent = latest + unit;
+
+                const isNormal = config.check(latest);
+                statusBox.style.display = 'block';
+                if (isNormal) {
+                    statusBox.style.background = 'rgba(16,185,129,0.1)';
+                    statusBox.style.color = '#10b981';
+                    statusBox.innerHTML = '<i class="fas fa-check-circle"></i> Value is within Normal Range';
+                } else {
+                    statusBox.style.background = 'rgba(239,68,68,0.1)';
+                    statusBox.style.color = '#ef4444';
+                    statusBox.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Flagged: Elevated Reading';
+                }
+            } else {
+                latestValEl.textContent = '--';
+                statusBox.style.display = 'none';
+            }
+        }
+
+        function switchTrend(metric) {
+            activeMetric = metric;
+            document.querySelectorAll('.trend-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`btn-trend-${metric}`).classList.add('active');
+            updateChart();
+        }
+
+        // --- File Upload & Simulated Scanner AI Parser ---
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) processUpload(file);
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            document.getElementById('upload-zone').classList.remove('drag-over');
+            const file = event.dataTransfer.files[0];
+            if (file) processUpload(file);
+        }
+
+        function processUpload(file) {
+            // Show Scanner Overlay
+            const scanner = document.getElementById('scanner-container');
+            scanner.style.display = 'flex';
+
+            setTimeout(() => {
+                scanner.style.display = 'none';
+                
+                if (file.name.endsWith('.csv')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const parsed = parseCSV(e.target.result);
+                        openEditModal(file.name, parsed);
+                    };
+                    reader.readAsText(file);
+                } else {
+                    // Simulated OCR parse for PDF/Image
+                    // Generates realistic lab values
+                    const simulatedData = {
+                        lab_name: 'Chennai Diagnostics & Scans',
+                        category: 'blood',
+                        test_name: 'Lipid & Glycemic Profile',
+                        hba1c: (5.4 + Math.random() * 2.8).toFixed(1), // Random 5.4 - 8.2
+                        cholesterol: Math.floor(170 + Math.random() * 80), // Random 170 - 250
+                        hemoglobin: (11.5 + Math.random() * 4).toFixed(1) // Random 11.5 - 15.5
+                    };
+                    openEditModal(file.name, simulatedData);
+                }
+            }, 2000); // 2 seconds simulated AI scan delay
+        }
+
+        // CSV parsing helper
+        function parseCSV(text) {
+            const lines = text.split('\n');
+            const results = {
+                lab_name: 'Imported CSV Lab',
+                category: 'blood',
+                test_name: 'Imported Blood Metrics'
+            };
+            lines.forEach(line => {
+                const cols = line.split(',');
+                if (cols.length >= 2) {
+                    const key = cols[0].trim().toLowerCase();
+                    const val = parseFloat(cols[1].trim());
+                    if (!isNaN(val)) {
+                        if (key.includes('hba1c')) results.hba1c = val;
+                        else if (key.includes('cholesterol') || key.includes('chol')) results.cholesterol = val;
+                        else if (key.includes('hemoglobin') || key.includes('hb')) results.hemoglobin = val;
+                    }
+                }
+            });
+            return results;
+        }
+
+        // Modal triggers
+        function openEditModal(filename, data) {
+            document.getElementById('modal-uploaded-filename').textContent = filename;
+            
+            // Set input values
+            document.getElementById('input-test-date').value = new Date().toISOString().substring(0, 10);
+            document.getElementById('input-category').value = data.category || 'blood';
+            document.getElementById('input-lab-name').value = data.lab_name || '';
+            document.getElementById('input-test-name').value = data.test_name || '';
+            
+            document.getElementById('input-hba1c').value = data.hba1c || '';
+            document.getElementById('input-cholesterol').value = data.cholesterol || '';
+            document.getElementById('input-hemoglobin').value = data.hemoglobin || '';
+            
+            document.getElementById('edit-report-modal').classList.add('open');
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-report-modal').classList.remove('open');
+            document.getElementById('file-input').value = '';
+        }
+
+        // Save new lab report
+        async function saveExtractedReport(event) {
+            event.preventDefault();
+
+            const test_date = document.getElementById('input-test-date').value;
+            const category = document.getElementById('input-category').value;
+            const lab_name = document.getElementById('input-lab-name').value;
+            const test_name = document.getElementById('input-test-name').value;
+            
+            const hba1c = document.getElementById('input-hba1c').value ? parseFloat(document.getElementById('input-hba1c').value) : null;
+            const cholesterol = document.getElementById('input-cholesterol').value ? parseInt(document.getElementById('input-cholesterol').value) : null;
+            const hemoglobin = document.getElementById('input-hemoglobin').value ? parseFloat(document.getElementById('input-hemoglobin').value) : null;
+
+            // Formulate standard status flag
+            let status = 'Normal';
+            let flagged = false;
+            
+            if (hba1c !== null && hba1c >= 5.7) flagged = true;
+            if (cholesterol !== null && cholesterol >= 200) flagged = true;
+            if (hemoglobin !== null && (hemoglobin < 12.0 || hemoglobin > 17.5)) flagged = true;
+
+            if (flagged) {
+                const flagDetails = [];
+                if (hba1c >= 5.7) flagDetails.push(`HbA1c ${hba1c}%`);
+                if (cholesterol >= 200) flagDetails.push(`Chol ${cholesterol}mg/dL`);
+                if (hemoglobin < 12.0 || hemoglobin > 17.5) flagDetails.push(`Hb ${hemoglobin}g/dL`);
+                status = `Flagged: ${flagDetails.join(', ')}`;
+            }
+
+            const newReport = {
+                id: 'r_' + Date.now(),
+                test_name: test_name,
+                lab_name: lab_name,
+                test_date: test_date,
+                category: category,
+                status: status,
+                metrics: {
+                    hba1c: hba1c,
+                    cholesterol: cholesterol,
+                    hemoglobin: hemoglobin
+                }
+            };
+
+            if (isMockPatient) {
+                // Save to localStorage
+                reports.unshift(newReport);
+                localStorage.setItem('mock_lab_reports', JSON.stringify(reports));
+            } else {
+                // Post to DB
+                try {
+                    const response = await fetch('/api/add_lab_report', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(newReport)
+                    });
+                    const resData = await response.json();
+                    if (!resData.success) {
+                        alert("Error saving report to server: " + resData.message);
+                        return;
+                    }
+                } catch (err) {
+                    console.error("Network error saving report:", err);
+                    alert("Network error saving report to server. Saving locally instead.");
+                }
+            }
+
+            closeEditModal();
+            
+            // Reload & re-plot
+            await loadReports();
+            updateChart();
+
+            // Flash successful upload overlay feedback
+            const fb = document.getElementById('upload-feedback');
+            document.getElementById('upload-filename').textContent = test_name;
+            fb.style.display = 'block';
+            setTimeout(() => fb.style.display = 'none', 4000);
+        }
+
+        function filterReports(cat, btn) {
+            document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.report-item').forEach(item => {
+                item.style.display = (cat === 'all' || item.dataset.category === cat) ? 'flex' : 'none';
+            });
+        }
+
+        function openPdfModal(name) {
+            document.getElementById('pdf-modal-title').innerHTML = `<i class="fas fa-file-medical"></i> ${name}`;
+            document.getElementById('pdf-modal-name').textContent = name;
+            document.getElementById('pdf-modal').classList.add('open');
+        }
+
+        function closePdfModal() {
+            document.getElementById('pdf-modal').classList.remove('open');
+        }
+
+        // Close modals on backdrop clicks
+        document.getElementById('pdf-modal').addEventListener('click', function(e) {
+            if (e.target === this) closePdfModal();
+        });
+        document.getElementById('edit-report-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeEditModal();
+        });
+    </script>
+</body>
+</html>

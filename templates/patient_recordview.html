@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My Records - Patient Dashboard</title>
+    
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <!-- Embedded CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <style>
+        /* Premium Records UI Styles */
+        :root {
+            --glass-panel: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --card-radius: 24px;
+        }
+
+        body.dark-mode {
+            --glass-panel: rgba(30, 41, 59, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        .records-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        @media(min-width: 992px) {
+            .records-layout { grid-template-columns: 250px 1fr; }
+        }
+
+        .page-header-premium { margin-bottom: 30px; }
+        .page-header-premium h1 { font-size: 2.2rem; font-family: 'Outfit'; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        body.dark-mode .page-header-premium h1 { background: linear-gradient(135deg, #f8fafc, #94a3b8); -webkit-background-clip: text; }
+        .page-header-premium p { color: var(--text-color-light); font-size: 1.05rem; }
+
+        /* Premium Tab Sidebar Navigation */
+        .tab-sidebar {
+            background: var(--glass-panel);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px 15px;
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+        }
+        
+        .premium-tab-btn {
+            width: 100%;
+            text-align: left;
+            padding: 16px 20px;
+            border: none;
+            background: transparent;
+            color: var(--text-color-light);
+            font-family: 'Poppins';
+            font-size: 1rem;
+            font-weight: 500;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .premium-tab-btn i {
+            width: 35px; height: 35px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(0,0,0,0.05);
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+        body.dark-mode .premium-tab-btn i { background: rgba(255,255,255,0.05); }
+
+        .premium-tab-btn:hover { background: rgba(255,255,255,0.4); color: var(--text-heading); transform: translateX(5px); }
+        body.dark-mode .premium-tab-btn:hover { background: rgba(15,23,42,0.4); }
+
+        .premium-tab-btn.active {
+            background: linear-gradient(135deg, var(--secondary-color), #4f46e5);
+            color: white;
+            box-shadow: 0 10px 20px rgba(37,99,235,0.2);
+            font-weight: 600;
+        }
+        .premium-tab-btn.active i { background: rgba(255,255,255,0.2); color: white; }
+
+        /* Premium Tab Content Area */
+        .tab-content-area {
+            background: var(--glass-panel);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--card-radius);
+            padding: 30px;
+            box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.05);
+            min-height: 400px;
+        }
+        
+        .tab-pane { display: none; animation: fadeIn 0.4s ease-out; }
+        .tab-pane.active { display: block; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-pane h2 { font-family: 'Outfit'; font-size: 1.5rem; margin-bottom: 25px; color: var(--primary-color); display: flex; align-items: center; gap: 10px; border-bottom: 2px solid var(--border-color); padding-bottom: 15px; }
+        body.dark-mode .tab-pane h2 { color: #f8fafc; }
+
+        /* Styled Tables */
+        .premium-table { width: 100%; border-collapse: separate; border-spacing: 0 12px; }
+        .premium-table th {
+            text-align: left; padding: 0 20px 10px;
+            color: var(--text-color-light); font-weight: 600; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px; border-bottom: 2px solid var(--border-color);
+        }
+        .premium-table tr { transition: 0.3s; }
+        .premium-table td {
+            padding: 20px; background: rgba(255,255,255,0.5);
+            color: var(--text-heading); border-top: 1px solid var(--glass-border); border-bottom: 1px solid var(--glass-border);
+        }
+        body.dark-mode .premium-table td { background: rgba(15,23,42,0.4); border-color: rgba(255,255,255,0.05); }
+        .premium-table td:first-child { border-left: 1px solid var(--glass-border); border-radius: 12px 0 0 12px; }
+        .premium-table td:last-child { border-right: 1px solid var(--glass-border); border-radius: 0 12px 12px 0; }
+        
+        .premium-table tbody tr:hover td { background: white; box-shadow: 0 5px 15px rgba(0,0,0,0.02); transform: scale(1.01); }
+        body.dark-mode .premium-table tbody tr:hover td { background: rgba(30,41,59,0.8); }
+
+        .date-badge {
+            background: rgba(37,99,235,0.1); color: var(--secondary-color);
+            padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; display: inline-block;
+        }
+
+        .btn-view-premium {
+            padding: 8px 16px; background: linear-gradient(135deg, var(--secondary-color), #4f46e5); color: white;
+            border-radius: 8px; text-decoration: none; font-weight: 500; font-size: 0.85rem;
+            transition: 0.3s; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 10px rgba(37,99,235,0.2);
+        }
+        .btn-view-premium:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(37,99,235,0.3); color: white; }
+
+        .btn-download-premium {
+            padding: 8px 16px; background: rgba(16,185,129,0.1); color: #10b981;
+            border: 1px solid rgba(16,185,129,0.3);
+            border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.85rem;
+            transition: 0.3s; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-download-premium:hover { background: #10b981; color: white; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(16,185,129,0.2); }
+
+        .empty-state-premium {
+            text-align: center; padding: 60px 20px;
+        }
+        .empty-state-premium i {
+            font-size: 4rem; color: var(--border-color); margin-bottom: 20px;
+            background: linear-gradient(135deg, #cbd5e1, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        body.dark-mode .empty-state-premium i { background: linear-gradient(135deg, #475569, #334155); -webkit-background-clip: text; }
+        .empty-state-premium h4 { font-size: 1.3rem; color: var(--text-heading); margin-bottom: 10px; }
+        .empty-state-premium p { color: var(--text-color-light); }
+
+        /* --- Mobile Overrides --- */
+        @media (max-width: 992px) {
+            .tab-sidebar {
+                display: flex;
+                flex-direction: row;
+                overflow-x: auto;
+                gap: 10px;
+                padding-bottom: 15px;
+                -webkit-overflow-scrolling: touch;
+            }
+            .premium-tab-btn {
+                white-space: nowrap;
+                width: auto;
+                margin-bottom: 0;
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            .premium-tab-btn:hover { transform: translateY(-3px); }
+        }
+    </style>
+</head>
+<body>
+    {% include '_header.html' %}
+
+    <main class="container">
+        
+        <div style="font-size: 0.9rem; color: var(--text-color-light); margin-bottom: 15px;"><a href="{{ url_for('patient_dashboard') }}" style="color:var(--text-color-light); text-decoration:none;"><i class="fas fa-home"></i> / Dashboard</a> / My Records</div>
+
+        <div class="page-header-premium">
+            <h1 id="page-title">My Medical Records</h1>
+            <p>Securely view your prescriptions, lab reports, and visit history.</p>
+        </div>
+
+        <div class="records-layout">
+            <!-- Sidebar Navigation -->
+            <aside class="tab-sidebar">
+                <button class="premium-tab-btn active" onclick="openTab('prescriptions', this)">
+                    <i class="fas fa-prescription-bottle-alt"></i>
+                    Prescriptions
+                </button>
+                <button class="premium-tab-btn" onclick="openTab('lab-reports', this)">
+                    <i class="fas fa-vial"></i>
+                    Lab Reports
+                </button>
+                <button class="premium-tab-btn" onclick="openTab('visit-history', this)">
+                    <i class="fas fa-history"></i>
+                    Visit History
+                </button>
+            </aside>
+            
+            <!-- Tab Content Area -->
+            <section class="tab-content-area">
+                
+                <!-- Prescriptions Tab -->
+                <div id="prescriptions" class="tab-pane active">
+                    <h2><i class="fas fa-prescription-bottle-alt"></i> E-Prescriptions</h2>
+                    
+                    <div class="table-responsive">
+                    <table class="premium-table">
+                        <thead>
+                            <tr>
+                                <th>Date issued</th>
+                                <th>Doctor / Facility</th>
+                                <th>Diagnosis</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if prescriptions %}
+                                {% for p in prescriptions %}
+                                <tr>
+                                    <td><span class="date-badge">{{ p.date }}</span></td>
+                                    <td>
+                                        <div style="font-weight: 600;">Dr. {{ p.doctor_name }}</div>
+                                        <div style="font-size: 0.8rem; color: var(--text-color-light);">Tamil Nadu Health Network</div>
+                                    </td>
+                                    <td style="font-weight: 500;">{{ p.diagnosis }}</td>
+                                    <td style="display:flex;gap:8px;">
+                                        <a href="#" class="btn-view-premium" onclick="alert('Medications: \n{{ p.medications | replace('\n', '\\n') }}\n\nNotes:\n{{ p.notes | replace('\n', '\\n') }}')"><i class="fas fa-eye"></i> View</a>
+                                        <a href="#" class="btn-view-premium" style="background:rgba(245,158,11,0.1);color:#f59e0b;border-color:rgba(245,158,11,0.3);" onclick="openRatingModal('{{ p.id }}', '{{ p.doctor_uid }}', '{{ p.doctor_name }}')"><i class="fas fa-star"></i> Rate</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" style="text-align: center; padding: 30px;">
+                                        <div style="color: var(--text-color-light);">
+                                            <i class="fas fa-folder-open" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                                            <p>No e-prescriptions found in your records.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+                
+                <!-- Lab Reports Tab -->
+                <div id="lab-reports" class="tab-pane">
+                    <h2><i class="fas fa-vial"></i> Lab & Test Reports</h2>
+                    
+                    <div class="table-responsive">
+                    <table class="premium-table">
+                        <thead>
+                            <tr>
+                                <th>Date of Test</th>
+                                <th>Test Name</th>
+                                <th>Laboratory / Hospital</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="date-badge">25 Oct 2025</span></td>
+                                <td style="font-weight: 600;">Complete Blood Count (CBC)</td>
+                                <td><div style="font-size: 0.9rem; color: var(--text-color-light);">Govt. General Hospital, Chennai</div></td>
+                                <td><a href="#" class="btn-download-premium" onclick="alert('Downloading Report PDF...')"><i class="fas fa-cloud-download-alt"></i> PDF</a></td>
+                            </tr>
+                            <tr>
+                                <td><span class="date-badge">15 Sep 2025</span></td>
+                                <td style="font-weight: 600;">Lipid Profile</td>
+                                <td><div style="font-size: 0.9rem; color: var(--text-color-light);">Govt. Royapettah Hospital</div></td>
+                                <td><a href="#" class="btn-download-premium" onclick="alert('Downloading Report PDF...')"><i class="fas fa-cloud-download-alt"></i> PDF</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+                
+                <!-- Visit History Tab -->
+                <div id="visit-history" class="tab-pane">
+                    <h2><i class="fas fa-history"></i> Visit History</h2>
+                    <div class="empty-state-premium">
+                        <i class="fas fa-folder-open"></i>
+                        <h4>No previous visits found.</h4>
+                        <p>Your past consultations and hospital visits will appear here once recorded by the facility.</p>
+                        <br>
+                        <a href="{{ url_for('patient_appointment_book') }}" class="btn-view-premium" style="font-size: 1rem; padding: 10px 20px;"><i class="fas fa-calendar-plus"></i> Book an Appointment</a>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Doctor Rating Modal -->
+    <div id="rating-modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(4px); z-index:10001; align-items:center; justify-content:center;">
+        <div style="background:white; border-radius:20px; padding:30px; max-width:400px; width:90%; position:relative;">
+            <button onclick="closeRatingModal()" style="position:absolute; top:15px; right:15px; background:none; border:none; font-size:1.2rem; cursor:pointer; color:#64748b;"><i class="fas fa-times"></i></button>
+            <h3 style="font-family:'Outfit'; font-size:1.4rem; color:#1e293b; margin-bottom:10px;">Rate Consultation</h3>
+            <p style="font-size:0.9rem; color:var(--text-color-light); margin-bottom:20px;">How was your experience with Dr. <span id="rating-doctor-name"></span>?</p>
+            
+            <div style="display:flex; justify-content:center; gap:10px; margin-bottom:20px;" id="star-container">
+                <!-- Stars injected by JS -->
+            </div>
+            <textarea id="rating-review" placeholder="Any feedback? (Optional)" style="width:100%; padding:12px; border-radius:10px; border:1px solid #cbd5e1; font-family:'Poppins'; margin-bottom:20px; min-height:80px; resize:vertical;"></textarea>
+            <button onclick="submitRating()" style="width:100%; padding:12px; background:linear-gradient(135deg,#f59e0b,#d97706); color:white; border:none; border-radius:10px; font-weight:700; font-family:'Outfit'; cursor:pointer; font-size:1rem;">
+                <i class="fas fa-paper-plane"></i> Submit Rating
+            </button>
+        </div>
+    </div>
+
+    {% include 'global_features.html' %}
+
+    <script>
+        let currentRatingData = { rx_id: null, doc_uid: null, stars: 0 };
+
+        function openRatingModal(rxId, docUid, docName) {
+            currentRatingData.rx_id = rxId;
+            currentRatingData.doc_uid = docUid;
+            currentRatingData.stars = 0;
+            document.getElementById('rating-doctor-name').textContent = docName;
+            document.getElementById('rating-review').value = '';
+            renderStars(0);
+            document.getElementById('rating-modal-overlay').style.display = 'flex';
+        }
+
+        function closeRatingModal() {
+            document.getElementById('rating-modal-overlay').style.display = 'none';
+        }
+
+        function renderStars(rating) {
+            currentRatingData.stars = rating;
+            const container = document.getElementById('star-container');
+            container.innerHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                const star = document.createElement('i');
+                star.className = i <= rating ? 'fas fa-star' : 'far fa-star';
+                star.style.cssText = `font-size:2rem; cursor:pointer; color:${i <= rating ? '#f59e0b' : '#cbd5e1'}; transition:0.2s;`;
+                star.onclick = () => renderStars(i);
+                container.appendChild(star);
+            }
+        }
+
+        async function submitRating() {
+            if (currentRatingData.stars === 0) {
+                if (typeof showToast === 'function') showToast('Please select a star rating.', 'warning');
+                else alert('Please select a star rating.');
+                return;
+            }
+            const review = document.getElementById('rating-review').value;
+            try {
+                const res = await fetch('/api/rate_doctor', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        prescription_id: currentRatingData.rx_id,
+                        doctor_uid: currentRatingData.doc_uid,
+                        rating: currentRatingData.stars,
+                        review: review
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    if (typeof showToast === 'function') showToast('Rating submitted successfully!', 'success');
+                    else alert('Rating submitted successfully!');
+                    closeRatingModal();
+                } else {
+                    if (typeof showToast === 'function') showToast('Error: ' + data.message, 'danger');
+                    else alert('Error: ' + data.message);
+                }
+            } catch (e) {
+                if (typeof showToast === 'function') showToast('Network error. Please try again.', 'danger');
+                else alert('Network error. Please try again.');
+            }
+        }
+
+        function openTab(tabName, element) {
+            // Hide all tab panes
+            document.querySelectorAll('.tab-pane').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Deactivate all tab buttons
+            document.querySelectorAll('.premium-tab-btn').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Show the correct tab content and activate button
+            document.getElementById(tabName).classList.add('active');
+            element.classList.add('active');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Services - EHR Management System</title>
+    
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <!-- Embedded CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+    {% include '_header.html' %}
+
+
+    <!-- Page Header Banner -->
+    <div class="page-header-card">
+        <div class="page-header-inner">
+            <div class="page-header-icon"><i class="fas fa-stethoscope"></i></div>
+            <div class="page-header-text">
+                <div class="page-header-breadcrumb">
+                    <a href="{{ url_for('home') }}">Home</a>
+                    <i class="fas fa-chevron-right"></i>
+                    <span>Services</span>
+                </div>
+                <h1>Our <span>Healthcare</span> Services</h1>
+                <p>A comprehensive suite of digital services designed to empower citizens and streamline healthcare across Tamil Nadu.</p>
+                <div class="page-header-badge"><i class="fas fa-hospital"></i> Connected to 250+ Government Hospitals</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Content Starts Here -->
+    <main class="container">
+        
+        <section class="services-section">
+            <h1 class="section-title">Our Healthcare Services</h1>
+            <p class="section-subtitle">
+                The EHR Management System provides a suite of digital services designed to empower citizens and streamline the workflow for healthcare providers across Tamil Nadu.
+            </p>
+
+            <h2 class="section-title" style="font-size: 1.8rem; margin-top: 40px; color: var(--accent-color);">Services for Citizens</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-file-medical"></i>
+                    </div>
+                    <h3>Personalized Digital Health Records</h3>
+                    <p>
+                        Citizens can securely access their complete health history, including lab reports, prescriptions, and past diagnoses, all in one place. This eliminates the need for physical files and ensures your medical information is always available.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h3>Online Appointment Booking</h3>
+                    <p>
+                        Easily book appointments with doctors and specialists at any government hospital. The system helps you find the right doctor and schedule a visit at your convenience, reducing wait times and travel.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-share-alt"></i>
+                    </div>
+                    <h3>Secure Health Data Sharing</h3>
+                    <p>
+                        You have full control over your data. With a single click, you can securely share your health records with a new doctor, making consultations more efficient and ensuring continuity of care.
+                    </p>
+                </div>
+            </div>
+
+            <h2 class="section-title" style="font-size: 1.8rem; margin-top: 50px; color: var(--accent-color);">Services for Healthcare Providers</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-notes-medical"></i>
+                    </div>
+                    <h3>Integrated Patient History</h3>
+                    <p>
+                        Doctors get instant access to a patient's comprehensive medical history, enabling them to make more informed decisions, prescribe effective treatments, and avoid prescribing conflicting medications.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-prescription-bottle-alt"></i>
+                    </div>
+                    <h3>Digital Prescription & Lab Orders</h3>
+                    <p>
+                        Create, manage, and send prescriptions and lab requests digitally. This reduces errors, improves efficiency, and ensures that prescriptions are always legible and accurate.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Public Health Analytics</h3>
+                    <p>
+                        The system collects and anonymizes data to generate insights for public health policy. This helps the government identify disease patterns, allocate resources effectively, and improve the overall health of the state.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    <!-- Page Content Ends Here -->
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-about">
+                <div class="footer-logo">
+                    <img src="{{ url_for('static', filename='img/tn_logo.svg') }}" alt="Tamil Nadu Government Logo" />
+                    <h3>Government of Tamil Nadu</h3>
+                </div>
+                <p>Providing accessible and secure healthcare solutions for all citizens through innovative technology.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <!-- Fixed the HTML structure and links -->
+                    <li><a href="{{ url_for('home') }}">Home</a></li>
+                    <li><a href="{{ url_for('about') }}">About </a></li>
+                    <li><a href="{{ url_for('patient_register') }}">Patient Registration</a></li>
+                    <li><a href="{{ url_for('doctor_login') }}">Doctor Login</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="support.html#faq">FAQs</a></li>
+                    <li><a href="{{ url_for('support_page') }}">Help Center</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Contact</h4>
+                <ul>
+                    <li><i class="fas fa-phone"></i> +91 9876543210</li>
+                    <li><i class="fas fa-envelope"></i> ehrsystem2k25@gmail.com</li>
+                    <li><i class="fas fa-map-marker-alt"></i> Health Department, Chennai</li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            &copy; 2025 Government of Tamil Nadu. All Rights Reserved.
+        </div>
+    </footer>
+
+    <!-- Embedded JS for mobile menu -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuToggle = document.querySelector('.mobile-menu-toggle');
+            const headerRight = document.querySelector('.header-right');
+
+            if (menuToggle && headerRight) {
+                menuToggle.addEventListener('click', () => {
+                    headerRight.classList.toggle('is-open');
+                    const icon = menuToggle.querySelector('i');
+                    icon.classList.toggle('fa-bars');
+                    icon.classList.toggle('fa-times');
+                });
+            }
+        });
+    </script>
+    {% include 'global_features.html' %}
+</body>
+</html>
+

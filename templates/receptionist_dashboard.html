@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Receptionist Dashboard - EHR Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <style>
+        :root { --glass-panel:rgba(255,255,255,0.65); --glass-border:rgba(255,255,255,0.4); }
+        body.dark-mode { --glass-panel:rgba(30,41,59,0.7); --glass-border:rgba(255,255,255,0.1); }
+        .premium-card { background:var(--glass-panel); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border:1px solid var(--glass-border); border-radius:20px; padding:25px; box-shadow:0 10px 30px rgba(0,0,0,0.05); }
+        .rec-grid { display:grid; grid-template-columns:1.5fr 1fr; gap:24px; margin-top:20px; }
+        @media(max-width:900px){.rec-grid{grid-template-columns:1fr;}}
+
+        .stat-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:15px; margin-bottom:25px; }
+        .stat-box { background:var(--glass-panel); border:1px solid var(--glass-border); border-radius:16px; padding:20px; text-align:center; }
+        .stat-box .val { font-family:'Outfit'; font-size:1.8rem; font-weight:700; }
+        .stat-box .lbl { font-size:0.78rem; color:var(--text-color-light); font-weight:600; text-transform:uppercase; margin-top:3px; }
+
+        .appt-row { display:flex; align-items:center; gap:14px; padding:14px; border-radius:12px; background:rgba(255,255,255,0.4); border:1px solid rgba(255,255,255,0.3); margin-bottom:8px; transition:0.2s; }
+        body.dark-mode .appt-row { background:rgba(15,23,42,0.3); border-color:rgba(255,255,255,0.05); }
+        .appt-row:hover { background:white; box-shadow:0 4px 12px rgba(0,0,0,0.05); }
+        body.dark-mode .appt-row:hover { background:rgba(30,41,59,0.8); }
+        .time-badge { background:rgba(99,102,241,0.1); color:#6366f1; padding:5px 10px; border-radius:8px; font-family:'Outfit'; font-weight:700; font-size:0.85rem; white-space:nowrap; }
+
+        .form-field { margin-bottom:15px; }
+        .form-field label { display:block; font-weight:600; font-size:0.85rem; margin-bottom:5px; color:var(--text-heading); }
+        .form-field input, .form-field select, .form-field textarea { width:100%; padding:11px 13px; border-radius:10px; border:1.5px solid var(--border-color); background:rgba(255,255,255,0.5); font-family:'Poppins'; font-size:0.88rem; color:var(--text-heading); outline:none; transition:0.2s; box-sizing:border-box; }
+        body.dark-mode .form-field input, body.dark-mode .form-field select, body.dark-mode .form-field textarea { background:rgba(15,23,42,0.5); border-color:rgba(255,255,255,0.1); color:white; }
+        .form-field input:focus, .form-field select:focus { border-color:#6366f1; box-shadow:0 0 0 3px rgba(99,102,241,0.1); }
+
+        /* Appointment Slip for Print */
+        .slip-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center; backdrop-filter:blur(6px); }
+        .slip-modal.open { display:flex; }
+        .slip-box { background:white; border-radius:20px; width:90%; max-width:450px; overflow:hidden; }
+        body.dark-mode .slip-box { background:#1e293b; }
+        .slip-header { background:linear-gradient(135deg,#6366f1,#4f46e5); color:white; padding:20px 25px; text-align:center; }
+        .slip-body { padding:25px; }
+        .slip-line { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed var(--border-color); font-size:0.88rem; }
+        .slip-line:last-child { border:none; }
+    </style>
+</head>
+<body>
+    {% include '_header.html' %}
+    <main class="container">
+        <!-- Welcome -->
+        <div style="background:linear-gradient(135deg,rgba(99,102,241,0.1),rgba(79,70,229,0.05));border:1px solid rgba(99,102,241,0.15);border-radius:24px;padding:28px 30px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;">
+            <div>
+                <h2 style="font-family:'Outfit';font-size:2rem;color:var(--primary-color);margin-bottom:5px;">Welcome, Receptionist 🖥️</h2>
+                <p style="color:var(--text-color-light);font-size:1rem;">Outpatient Registration Desk | <strong style="color:#6366f1;">28 patients</strong> waiting today.</p>
+            </div>
+            <div id="live-clock" style="font-family:'Outfit';font-size:1.8rem;font-weight:700;color:#6366f1;"></div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stat-row">
+            <div class="stat-box"><div class="val" style="color:#6366f1;">28</div><div class="lbl">Walk-ins Today</div></div>
+            <div class="stat-box"><div class="val" style="color:#10b981;">14</div><div class="lbl">Completed</div></div>
+            <div class="stat-box"><div class="val" style="color:#f59e0b;">9</div><div class="lbl">In Queue</div></div>
+            <div class="stat-box"><div class="val" style="color:#ef4444;">5</div><div class="lbl">Appointments</div></div>
+        </div>
+
+        <div class="rec-grid">
+            <!-- Left: Appointment Queue + Registration -->
+            <div>
+                <!-- Today's Appointments -->
+                <div class="premium-card" style="margin-bottom:24px;">
+                    <h3 style="font-family:'Outfit';font-size:1.2rem;margin-bottom:18px;display:flex;align-items:center;gap:10px;">
+                        <i class="far fa-calendar-check" style="color:#6366f1;"></i> Today's Appointment Queue
+                    </h3>
+                    <div class="appt-row">
+                        <div class="time-badge">09:00</div>
+                        <div style="flex:1;"><div style="font-weight:600;font-size:0.92rem;">Ravi Kumar</div><div style="font-size:0.78rem;color:var(--text-color-light);">Dr. Ramesh • General Medicine</div></div>
+                        <span style="padding:3px 10px;border-radius:10px;background:rgba(16,185,129,0.1);color:#10b981;font-size:0.75rem;font-weight:700;">Checked In</span>
+                    </div>
+                    <div class="appt-row">
+                        <div class="time-badge">10:00</div>
+                        <div style="flex:1;"><div style="font-weight:600;font-size:0.92rem;">Kavitha Selvam</div><div style="font-size:0.78rem;color:var(--text-color-light);">Dr. Priya • Diabetology</div></div>
+                        <div style="display:flex;gap:6px;">
+                            <span style="padding:3px 10px;border-radius:10px;background:rgba(245,158,11,0.1);color:#f59e0b;font-size:0.75rem;font-weight:700;">Waiting</span>
+                            <button onclick="printSlip('Kavitha Selvam','Dr. Priya Ramesh','Diabetology','10:00 AM','Room 4')" style="padding:3px 10px;background:rgba(99,102,241,0.1);color:#6366f1;border:1px solid rgba(99,102,241,0.2);border-radius:10px;font-size:0.75rem;font-weight:700;cursor:pointer;"><i class="fas fa-print"></i> Slip</button>
+                        </div>
+                    </div>
+                    <div class="appt-row">
+                        <div class="time-badge">11:15</div>
+                        <div style="flex:1;"><div style="font-weight:600;font-size:0.92rem;">Arun Pandi</div><div style="font-size:0.78rem;color:var(--text-color-light);">Dr. Suresh • Cardiology</div></div>
+                        <div style="display:flex;gap:6px;">
+                            <span style="padding:3px 10px;border-radius:10px;background:rgba(99,102,241,0.1);color:#6366f1;font-size:0.75rem;font-weight:700;">Scheduled</span>
+                            <button onclick="printSlip('Arun Pandi','Dr. Suresh Natarajan','Cardiology','11:15 AM','Room 2')" style="padding:3px 10px;background:rgba(99,102,241,0.1);color:#6366f1;border:1px solid rgba(99,102,241,0.2);border-radius:10px;font-size:0.75rem;font-weight:700;cursor:pointer;"><i class="fas fa-print"></i> Slip</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Register Walk-in -->
+                <div class="premium-card">
+                    <h3 style="font-family:'Outfit';font-size:1.2rem;margin-bottom:18px;display:flex;align-items:center;gap:10px;">
+                        <i class="fas fa-user-plus" style="color:#6366f1;"></i> Register Walk-in Patient
+                    </h3>
+                    <form onsubmit="registerWalkin(event)">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                            <div class="form-field"><label>Full Name</label><input type="text" id="w-name" placeholder="Patient name" required></div>
+                            <div class="form-field"><label>Age</label><input type="number" id="w-age" placeholder="e.g. 35" required></div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                            <div class="form-field"><label>Gender</label><select id="w-gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+                            <div class="form-field"><label>Phone</label><input type="tel" id="w-phone" placeholder="+91 98XXXXXXXX"></div>
+                        </div>
+                        <div class="form-field"><label>Reason / Complaint</label><input type="text" id="w-complaint" placeholder="e.g. Fever, headache for 2 days"></div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                            <div class="form-field"><label>Assigned Doctor</label>
+                                <select id="w-doctor"><option>Dr. Ramesh Kumar</option><option>Dr. Priya Ramesh</option><option>Dr. Suresh Natarajan</option></select>
+                            </div>
+                            <div class="form-field"><label>Token Number</label><input type="text" id="w-token" value="TKN-029" readonly style="background:rgba(99,102,241,0.05);color:#6366f1;font-weight:700;"></div>
+                        </div>
+                        <button type="submit" style="width:100%;padding:13px;background:linear-gradient(135deg,#6366f1,#4f46e5);color:white;border:none;border-radius:12px;font-family:'Outfit';font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+                            <i class="fas fa-user-check"></i> Register &amp; Print Slip
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div>
+                <div class="premium-card">
+                    <h3 style="font-family:'Outfit';font-size:1.1rem;margin-bottom:15px;text-transform:uppercase;color:var(--text-color-light);">Token Queue</h3>
+                    <div style="text-align:center;padding:20px 0;">
+                        <div style="font-size:0.85rem;color:var(--text-color-light);margin-bottom:5px;">Now Calling</div>
+                        <div style="font-family:'Outfit';font-size:4rem;font-weight:800;color:#6366f1;animation:pulse 2s infinite;">024</div>
+                        <div style="font-size:0.85rem;color:var(--text-color-light);">Room 3 — Dr. Ramesh</div>
+                    </div>
+                    <div style="border-top:1px solid var(--glass-border);padding-top:15px;margin-top:5px;">
+                        <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:8px;"><span style="color:var(--text-color-light);">Next Token</span><strong style="color:#f59e0b;">025</strong></div>
+                        <div style="display:flex;justify-content:space-between;font-size:0.85rem;"><span style="color:var(--text-color-light);">Waiting</span><strong>9 patients</strong></div>
+                    </div>
+                    <button onclick="callNext()" style="width:100%;margin-top:15px;padding:12px;background:linear-gradient(135deg,#6366f1,#4f46e5);color:white;border:none;border-radius:12px;font-family:'Outfit';font-weight:700;cursor:pointer;">
+                        <i class="fas fa-bullhorn"></i> Call Next Token
+                    </button>
+                </div>
+
+                <div class="premium-card" style="margin-top:24px;">
+                    <h3 style="font-family:'Outfit';font-size:1.1rem;margin-bottom:15px;text-transform:uppercase;color:var(--text-color-light);">Doctor Availability</h3>
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:0.88rem;">
+                        <span style="width:10px;height:10px;background:#10b981;border-radius:50%;flex-shrink:0;"></span>Dr. Ramesh Kumar<span style="margin-left:auto;color:#10b981;font-weight:600;">Available</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:0.88rem;">
+                        <span style="width:10px;height:10px;background:#10b981;border-radius:50%;flex-shrink:0;"></span>Dr. Priya Ramesh<span style="margin-left:auto;color:#10b981;font-weight:600;">Available</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:0.88rem;">
+                        <span style="width:10px;height:10px;background:#ef4444;border-radius:50%;flex-shrink:0;"></span>Dr. Suresh Natarajan<span style="margin-left:auto;color:#ef4444;font-weight:600;">In Session</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;font-size:0.88rem;">
+                        <span style="width:10px;height:10px;background:#f59e0b;border-radius:50%;flex-shrink:0;"></span>Dr. Meena Krishnan<span style="margin-left:auto;color:#f59e0b;font-weight:600;">Away</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Appointment Slip Modal -->
+    <div class="slip-modal" id="slip-modal">
+        <div class="slip-box">
+            <div class="slip-header">
+                <h3 style="font-family:'Outfit';margin:0;font-size:1.3rem;">Appointment Slip</h3>
+                <div style="font-size:0.82rem;opacity:0.8;margin-top:3px;">Tamil Nadu Government Hospital — OPD</div>
+            </div>
+            <div class="slip-body" id="slip-content">
+                <div style="text-align:center;margin-bottom:20px;">
+                    <div style="font-family:'Outfit';font-size:3rem;font-weight:800;color:#6366f1;" id="slip-token">TKN-025</div>
+                    <div style="font-size:0.85rem;color:var(--text-color-light);">Token Number</div>
+                </div>
+                <div class="slip-line"><span style="color:var(--text-color-light);">Patient Name</span><strong id="slip-patient">—</strong></div>
+                <div class="slip-line"><span style="color:var(--text-color-light);">Doctor</span><strong id="slip-doctor">—</strong></div>
+                <div class="slip-line"><span style="color:var(--text-color-light);">Department</span><strong id="slip-dept">—</strong></div>
+                <div class="slip-line"><span style="color:var(--text-color-light);">Time</span><strong id="slip-time">—</strong></div>
+                <div class="slip-line"><span style="color:var(--text-color-light);">Room</span><strong id="slip-room">—</strong></div>
+                <div class="slip-line"><span style="color:var(--text-color-light);">Date</span><strong id="slip-date">—</strong></div>
+                <div style="margin-top:20px;background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.15);border-radius:10px;padding:10px;font-size:0.78rem;color:var(--text-color-light);text-align:center;">
+                    Please arrive 10 minutes early. Carry this slip and your Aadhaar / ABHA ID.
+                </div>
+            </div>
+            <div style="padding:0 25px 20px;display:flex;gap:10px;">
+                <button onclick="downloadSlipPDF()" style="flex:1;padding:12px;background:linear-gradient(135deg,#6366f1,#4f46e5);color:white;border:none;border-radius:12px;font-weight:700;cursor:pointer;font-family:'Outfit';"><i class="fas fa-download"></i> Download PDF</button>
+                <button onclick="closeSlip()" style="padding:12px 18px;background:rgba(239,68,68,0.1);color:#ef4444;border:1px solid rgba(239,68,68,0.2);border-radius:12px;font-weight:600;cursor:pointer;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    {% include 'global_features.html' %}
+    <script>
+        // Live Clock
+        setInterval(() => {
+            const now = new Date();
+            const el = document.getElementById('live-clock');
+            if (el) el.textContent = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }, 1000);
+
+        let tokenCounter = 29;
+        function callNext() {
+            tokenCounter++;
+            alert(`🔊 Calling Token: ${tokenCounter.toString().padStart(3,'0')}`);
+        }
+
+        function printSlip(patient, doctor, dept, time, room) {
+            document.getElementById('slip-patient').textContent = patient;
+            document.getElementById('slip-doctor').textContent = doctor;
+            document.getElementById('slip-dept').textContent = dept;
+            document.getElementById('slip-time').textContent = time;
+            document.getElementById('slip-room').textContent = room;
+            document.getElementById('slip-date').textContent = new Date().toLocaleDateString('en-IN', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+            document.getElementById('slip-token').textContent = `TKN-${Math.floor(Math.random()*900+100)}`;
+            document.getElementById('slip-modal').classList.add('open');
+        }
+
+        function closeSlip() { document.getElementById('slip-modal').classList.remove('open'); }
+        document.getElementById('slip-modal').addEventListener('click', e => { if (e.target === document.getElementById('slip-modal')) closeSlip(); });
+
+        function downloadSlipPDF() {
+            const box = document.querySelector('.slip-box');
+            html2pdf().set({ margin:10, filename:'Appointment_Slip.pdf', html2canvas:{ scale:2 }, jsPDF:{ format:'a6', orientation:'portrait' } }).from(box).save();
+        }
+
+        function showRecToast(msg, isError = false) {
+            let toast = document.getElementById('rec-toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'rec-toast';
+                toast.style = 'position:fixed;bottom:30px;right:30px;z-index:9999;padding:16px 24px;border-radius:14px;font-family:Outfit,sans-serif;font-weight:700;font-size:1rem;box-shadow:0 10px 30px rgba(0,0,0,0.2);transition:all 0.4s ease;color:white;';
+                document.body.appendChild(toast);
+            }
+            toast.style.background = isError ? 'linear-gradient(135deg,#ef4444,#dc2626)' : 'linear-gradient(135deg,#6366f1,#4f46e5)';
+            toast.textContent = msg;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3500);
+        }
+
+        async function registerWalkin(e) {
+            e.preventDefault();
+            const name     = document.getElementById('w-name').value.trim();
+            const age      = document.getElementById('w-age').value;
+            const gender   = document.getElementById('w-gender').value;
+            const phone    = document.getElementById('w-phone').value.trim();
+            const complaint= document.getElementById('w-complaint').value.trim();
+            const doctor   = document.getElementById('w-doctor').value;
+            const token    = document.getElementById('w-token').value;
+
+            if (!name) { showRecToast('Patient name is required.', true); return; }
+
+            const payload = { name, age, gender, phone, complaint, doctor, token };
+
+            try {
+                const res = await fetch('/api/register_walkin', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+                if (result.success) {
+                    showRecToast(`✅ ${name} registered & saved to EHR!`);
+                } else {
+                    showRecToast(`⚠️ Saved locally only: ${result.message}`, true);
+                }
+            } catch (err) {
+                showRecToast('⚠️ Network error — slip printed but not saved to DB.', true);
+            }
+
+            // Always print slip and increment token (even if DB fails)
+            printSlip(name, doctor, 'General OPD', new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}), 'OPD Room 1');
+            const num = parseInt(token.replace('TKN-','')) + 1;
+            document.getElementById('w-token').value = `TKN-${num.toString().padStart(3,'0')}`;
+            e.target.reset();
+            document.getElementById('w-token').value = `TKN-${num.toString().padStart(3,'0')}`;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Government of Tamil Nadu - EHR Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+    {% include '_header.html' %}
+
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">
+                        <span>{{ message }}</span>
+                        <span class="close-btn" onclick="this.parentElement.style.display='none'">&times;</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <main class="container">
+        {% if active_view == 'home-view' %}
+            <section class="hero-section">
+                <h2>Your Health, Your Records, Your Way</h2>
+                <p>Seamless healthcare management for all citizens of Tamil Nadu. Access, manage, and share your health records with authorized providers securely and efficiently.</p>
+                <div class="hero-buttons">
+                    <a href="{{ url_for('patient_register') }}" class="hero-btn primary-btn">
+                        <i class="fas fa-user-plus"></i>
+                        Register as Patient
+                    </a>
+                    <a href="{{ url_for('doctor_login') }}" class="hero-btn secondary-btn">
+                        <i class="fas fa-user-md"></i>
+                        Doctor Login
+                    </a>
+                </div>
+            </section>
+
+            <h2 class="section-title">Key Features</h2>
+            <p class="section-subtitle">Our Electronic Health Record system provides comprehensive solutions for patients and healthcare providers</p>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Secure Records</h3>
+                    <p>Military-grade encryption protects your sensitive health information with the highest security standards.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <h3>Seamless Sharing</h3>
+                    <p>Share your records with authorized healthcare providers instantly when needed.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Mobile Access</h3>
+                    <p>Access your health records anytime, anywhere through our mobile-friendly platform.</p>
+                </div>
+            </div>
+        {% elif active_view == 'about-view' %}
+            <section class="about-section">
+                <h1 class="section-title">About Tamil Nadu's Healthcare Initiative</h1>
+                <p class="section-subtitle">
+                    The Government of Tamil Nadu is committed to providing its citizens with a superior standard of healthcare. Our mission is to ensure that quality medical services are accessible and affordable for every individual across the state.
+                </p>
+
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-hospital-alt"></i>
+                        </div>
+                        <h3>Extensive Hospital Network</h3>
+                        <p>
+                            The state boasts a vast network of over 100 government hospitals, from primary healthcare centers to major medical college hospitals, ensuring that quality care is available even in remote areas.
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-microscope"></i>
+                        </div>
+                        <h3>Advanced Medical Technology</h3>
+                        <p>
+                            Our hospitals are equipped with advanced medical equipment and staffed by highly-trained professionals to provide accurate diagnoses and effective treatment across various medical specialities.
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <h3>Patient-Centric Care</h3>
+                        <p>
+                            Our healthcare initiative focuses on delivering compassionate and holistic care to all patients, prioritizing their well-being and ensuring a positive treatment experience.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="about-section" style="margin-top: 50px;">
+                    <h2 class="section-title" style="margin-bottom: 20px;">Our Vision & Mission</h2>
+                    <p class="section-subtitle" style="max-width: 800px;">
+                        **Vision:** To build a healthier Tamil Nadu by leveraging technology to provide seamless, secure, and accessible healthcare for all citizens. We aim to create a single, unified health record for every citizen, empowering them to take control of their health journey.
+                    </p>
+                    <p class="section-subtitle" style="max-width: 800px;">
+                        **Mission:** Our mission is to digitize healthcare records, streamline communication between patients and providers, and enable data-driven policy-making to improve public health outcomes across the state.
+                    </p>
+                </div>
+
+                <div class="about-section" style="margin-top: 50px;">
+                    <h2 class="section-title" style="margin-bottom: 20px;">Commitment to Public Health</h2>
+                    <p class="section-subtitle" style="max-width: 800px;">
+                        The Tamil Nadu government is deeply committed to the well-being of its people. We go beyond providing hospitals and schemes by actively working on a holistic approach to public health.
+                    </p>
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-globe-americas"></i>
+                            </div>
+                            <h3>Rural Healthcare Outreach</h3>
+                            <p>
+                                We are actively expanding our medical services to the most remote villages, ensuring that no citizen is left behind and everyone has access to a nearby healthcare facility.
+                            </p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-lightbulb"></i>
+                            </div>
+                            <h3>Innovation and Technology</h3>
+                            <p>
+                                By investing in cutting-edge medical technology and digital platforms like this EHR system, we are creating a modern, efficient, and data-driven healthcare ecosystem.
+                            </p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-book-reader"></i>
+                            </div>
+                            <h3>Health Education and Awareness</h3>
+                            <p>
+                                We run widespread public health campaigns to educate citizens on preventive care, hygiene, and healthy lifestyles, empowering them to make informed choices for their well-being.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        {% elif active_view == 'services-view' %}
+            <section class="services-section">
+                <h1 class="section-title">Our Healthcare Services</h1>
+                <p class="section-subtitle">
+                    The EHR Management System provides a suite of digital services designed to empower citizens and streamline the workflow for healthcare providers across Tamil Nadu.
+                </p>
+
+                <h2 class="section-title" style="font-size: 1.8rem; margin-top: 40px; color: var(--accent-color);">Services for Citizens</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-file-medical"></i>
+                        </div>
+                        <h3>Personalized Digital Health Records</h3>
+                        <p>
+                            Citizens can securely access their complete health history, including lab reports, prescriptions, and past diagnoses, all in one place. This eliminates the need for physical files and ensures your medical information is always available.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <h3>Online Appointment Booking</h3>
+                        <p>
+                            Easily book appointments with doctors and specialists at any government hospital. The system helps you find the right doctor and schedule a visit at your convenience, reducing wait times and travel.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-share-alt"></i>
+                        </div>
+                        <h3>Secure Health Data Sharing</h3>
+                        <p>
+                            You have full control over your data. With a single click, you can securely share your health records with a new doctor, making consultations more efficient and ensuring continuity of care.
+                        </p>
+                    </div>
+                </div>
+
+                <h2 class="section-title" style="font-size: 1.8rem; margin-top: 50px; color: var(--accent-color);">Services for Healthcare Providers</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-notes-medical"></i>
+                        </div>
+                        <h3>Integrated Patient History</h3>
+                        <p>
+                            Doctors get instant access to a patient's comprehensive medical history, enabling them to make more informed decisions, prescribe effective treatments, and avoid prescribing conflicting medications.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-prescription-bottle-alt"></i>
+                        </div>
+                        <h3>Digital Prescription & Lab Orders</h3>
+                        <p>
+                            Create, manage, and send prescriptions and lab requests digitally. This reduces errors, improves efficiency, and ensures that prescriptions are always legible and accurate.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h3>Public Health Analytics</h3>
+                        <p>
+                            The system collects and anonymizes data to generate insights for public health policy. This helps the government identify disease patterns, allocate resources effectively, and improve the overall health of the state.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        {% elif active_view == 'schemes' %}
+            <div class="schemes-page">
+                <h1 class="section-title">Health and Welfare Schemes</h1>
+                <p class="section-subtitle">A detailed overview of major health schemes and their requirements, organized by category.</p>
+
+                <div class="schemes-layout-container">
+                    <div class="schemes-layout">
+                        <div class="schemes-sidebar">
+                            <h3>Scheme Categories</h3>
+                            <div id="scheme-titles" class="schemes-sidebar-grid">
+                                <div class="scheme-card active" onclick="showScheme('cmchis')">CMCHIS</div>
+                                <div class="scheme-card" onclick="showScheme('nhis')">NHIS for Govt. Employees</div>
+                                <div class="scheme-card" onclick="showScheme('mrmbs')">Dr. Muthulakshmi Reddy Maternity Benefit Scheme</div>
+                                <div class="scheme-card" onclick="showScheme('jsy')">Janani Suraksha Yojana & JSSK</div>
+                                <div class="scheme-card" onclick="showScheme('rbsk')">Rashtriya Bal Swasthya Karyakram</div>
+                                <div class="scheme-card" onclick="showScheme('nkt-nk48')">`Innuyir Kappom` - `Nammai Kaakkum` 48</div>
+                                <div class="scheme-card" onclick="showScheme('ambulance')">108 & 102 Ambulance Services</div>
+                                <div class="scheme-card" onclick="showScheme('mtm')">`Makkalai Thedi Maruthuvam`</div>
+                                <div class="scheme-card" onclick="showScheme('amma-checkup')">Amma Master Health Check-up</div>
+                                <div class="scheme-card" onclick="showScheme('pmndp')">Pradhan Mantri National Dialysis Program</div>
+                                <div class="scheme-card" onclick="showScheme('hmcpf')">Health Minister's Cancer Patient Fund</div>
+                                <div class="scheme-card" onclick="showScheme('transtan')">Organ Transplant Program (`TRANSTAN`)</div>
+                            </div>
+                        </div>
+                        <div class="schemes-content">
+                            <div class="scheme-item" id="cmchis">
+                                <h3>Chief Minister's Comprehensive Health Insurance Scheme (CMCHIS)</h3>
+                                <p>The Chief Minister's Comprehensive Health Insurance Scheme (CMCHIS) is a landmark initiative by the Government of Tamil Nadu, designed to provide universal healthcare access to a wide range of citizens. It is a cashless scheme covering a significant number of medical procedures and surgeries.</p>
+                                <h4><b>Scheme Details:</b></h4>
+                                <ul>
+                                    <li><b>Launch Year:</b> 2012</li>
+                                    <li><b>Introduced by:</b> The then Chief Minister, J. Jayalalithaa.</li>
+                                    <li><b>Objective:</b> To provide cashless, high-quality medical and surgical treatment to families residing in Tamil Nadu, with a focus on economically weaker sections.</li>
+                                    <li><b>Total Budget:</b> The scheme is continuously funded through state government allocations, with a significant portion of the health budget dedicated to it annually. In recent years, the budget has exceeded ₹1,200 crore.</li>
+                                    <li><b>Key Features:</b>
+                                        <ul>
+                                            <li>Provides <b>cashless treatment up to ₹5 lakh per family per year</b>.</li>
+                                            <li>Covers a total of <b>1,090 medical procedures, 8 specialized procedures</b>, and 113 follow-up procedures.</li>
+                                            <li>Includes coverage for diagnostic tests and post-hospitalization care.</li>
+                                            <li>Treatment is available at empanelled government and private hospitals across the state.</li>
+                                        </ul>
+                                    </li>
+                                    <li><b>Eligibility Requirements:</b>
+                                        <ul>
+                                            <li>Annual family income should be less than <b>₹1,20,000</b>.</li>
+                                            <li>Valid Ration Card, Aadhaar Card, and Income Certificate from the Village Administrative Officer (VAO) are required.</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="scheme-item" id="nhis" style="display:none;">
+                                <h3>New Health Insurance Scheme (NHIS) for Government Employees</h3>
+                                <p>This scheme is a dedicated health insurance program for all serving and retired Tamil Nadu government employees and their families. It is managed by the United India Insurance Company and provides extensive coverage for a wide range of medical needs.</p>
+                                <h4><b>Scheme Details:</b></h4>
+                                <ul>
+                                    <li><b>Launch Year:</b> 2008</li>
+                                    <li><b>Introduced by:</b> The Government of Tamil Nadu.</li>
+                                    <li><b>Objective:</b> To provide comprehensive, cashless health insurance coverage to government employees and pensioners, ensuring they have access to quality medical care without financial burden.</li>
+                                    <li><b>Total Budget:</b> The scheme is funded through monthly contributions from government employees and a matching contribution from the government.</li>
+                                    <li><b>Key Features:</b>
+                                        <ul>
+                                            <li>Covers hospitalization expenses up to <b>₹7.5 lakh per family every 4 years</b>.</li>
+                                            <li>Provides an additional <b>₹10 lakh for specific critical illnesses</b>.</li>
+                                            <li>Includes coverage for a large number of medical and surgical procedures.</li>
+                                            <li>Cashless treatment is available at over 1,500 empanelled hospitals, including top-tier private institutions.</li>
+                                        </ul>
+                                    </li>
+                                    <li><b>Eligibility Requirements:</b>
+                                        <ul>
+                                            <li>Must be a serving Tamil Nadu government employee or a pensioner.</li>
+                                            <li>Family members must be officially listed as dependents in the government records.</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="scheme-item" id="mrmbs" style="display:none;">
+                                <h3>Dr. Muthulakshmi Reddy Maternity Benefit Scheme (MRMBS)</h3>
+                                <p>Named after Dr. Muthulakshmi Reddy, a pioneering physician and social reformer, this scheme is a significant social welfare program aimed at reducing maternal and infant mortality by providing financial support to pregnant women.</p>
+                                <h4><b>Scheme Details:</b></h4>
+                                <ul>
+                                    <li><b>Launch Year:</b> 1989 (reformed in 2011 to include more benefits)</li>
+                                    <li><b>Introduced by:</b> The Government of Tamil Nadu.</li>
+                                    <li><b>Objective:</b> To provide financial assistance to pregnant women to help them meet their nutritional and medical needs, encouraging institutional delivery and proper postnatal care.</li>
+                                    <li><b>Total Budget:</b> A substantial amount is allocated annually from the state's budget, with over ₹800 crore earmarked in recent years.</li>
+                                    <li><b>Key Features:</b>
+                                        <ul>
+                                            <li>Provides financial assistance of <b>₹18,000 to pregnant women in 5 installments</b>.</li>
+                                            <li>The assistance is disbursed at various stages: upon pregnancy registration, after the first prenatal check-up, after institutional delivery, and following vaccination of the child.</li>
+                                            <li>Part of the assistance is provided as a nutrition kit.</li>
+                                        </ul>
+                                    </li>
+                                    <li><b>Eligibility Requirements:</b>
+                                        <ul>
+                                            <li>Pregnant woman with a valid pregnancy registration (PICME number).</li>
+                                            <li>Applies to the <b>first two deliveries only</b>.</li>
+                                            <li>Must be a resident of Tamil Nadu.</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="scheme-item" id="jsy" style="display:none;">
+                                <h3>Janani Suraksha Yojana (JSY) & Janani Shishu Suraksha Karyakram (JSSK)</h3>
+                                <p>JSY and JSSK are national schemes implemented by the Government of India, with Tamil Nadu playing a crucial role in their effective execution. These programs are designed to promote safe motherhood by encouraging institutional deliveries.</p>
+                                <h4><b>Scheme Details:</b></h4>
+                                <ul>
+                                    <li><b>Launch Year:</b> JSY (2005), JSSK (2011)</li>
+                                    <li><b>Introduced by:</b> The Government of India.</li>
+                                    <li><b>Objective:</b> To reduce maternal and infant mortality rates by ensuring that pregnant women have access to institutional care.</li>
+                                    <li><b>Key Features:</b>
+                                        <ul>
+                                            <li><b>JSY:</b> Provides a cash incentive for women who give birth in a public health facility or an accredited private hospital.</li>
+                                            <li><b>JSSK:</b> Ensures completely free and cashless services to all pregnant women and sick newborns delivering in public health institutions. This includes free delivery (including C-section), free drugs and diagnostics, free blood transfusions, and free transport from home to health facility.</li>
+                                        </ul>
+                                    </li>
+                                    <li><b>Eligibility Requirements:</b>
+                                        <ul>
+                                            <li>For JSY, primarily for women from Below Poverty Line (BPL) families.</li>
+                                            <li>For JSSK, services are available to all pregnant women and newborns delivering in government health facilities, regardless of BPL status.</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="scheme-item" id="rbsk" style="display:none;">
+                                <h3>Rashtriya Bal Swasthya Karyakram (RBSK)</h3>
+                                <p>RBSK is a centrally-sponsored program that focuses on improving the health of children from birth to 18 years of age. It aims to provide early detection and management of health conditions, deficiencies, and developmental delays.</p>
+                                <h4><b>Scheme Details:</b></h4>
+                                <ul>
+                                    <li><b>Launch Year:</b> 2013</li>
+                                    <li><b>Introduced by:</b> The Ministry of Health and Family Welfare, Government of India.</li>
+                                    <li><b>Objective:</b> To screen children for common health issues and provide free treatment and management, ensuring they reach their full potential.</li>
+                                    <li><b>Total Budget:</b> A significant portion of the National Health Mission (NHM) budget is allocated to RBSK.</li>
+                                    <li><b>Key Features:</b>
+                                        <ul>
+                                            <li>Provides free screening for <b>4 D's: Defects at birth, Deficiencies, Diseases, and Developmental delays</b>.</li>
+                                            <li>Children diagnosed with any of these conditions are provided free treatment, including surgeries, at government hospitals.</li>
+                                            <li>The program covers children from Anganwadis and government/government-aided schools.</li>
+                                        </ul>
+                                    </li>
+                                    <li><b>Eligibility Requirements:</b>
+                                        <ul>
+                                            <li>Child must be between <b>0 and 18 years of age</b>.</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="scheme-item" id="nkt-nk48" style="display:none;">
+                                <h3>`Innuyir Kappom` - `Nammai Kaakkum` 48 (NKT-NK48)</h3>
+                                <p>This is a groundbreaking state initiative focused on saving lives in the critical "golden hour" after a road accident. It provides immediate, cashless, and free emergency medical treatment to victims.</p>
+                                <h4><b>Scheme Details:</b></h4>
+                                <ul>
+                                    <li><b>Launch Year:</b> 2021</li>
+                                    <li><b>Introduced by:</b> Chief Minister M. K. Stalin.</li>
+                                    <li><b>Objective:</b> To ensure that every road accident victim receives life-saving care within the crucial first 48 hours without any financial or administrative delay.</li>
+                                    <li><b>Total Budget:</b> ₹263 crore was allocated for this scheme.</li>
+                                    <li><b>Key Features:</b>
+                                        <ul>
+                                            <li>Provides <b>cashless treatment for the first 48 hours up to ₹1 lakh per victim</b>.</li>
+                                            <li>Covers 81 critical life-saving procedures.</li>
+                                            <li>Treatment is available at over 600 empanelled government and private hospitals.</li>
+                                            <li>No income certificate, Aadhaar card, or health insurance card is required for the initial treatment.</li>
+                                        </ul>
+                                    </li>
+                                    <li><b>Eligibility Requirements:</b>
+                                        <ul>
+                                            <li>Must be a victim of a <b>road accident</b> in Tamil Nadu.</li>
+                                            <li>Available to both residents and non-residents of the state.</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="scheme-item" id="ambulance" style="display:none;">
+                                <h3>108 and 102 Ambulance Services</h3>
+                                <p>These are the backbone of Tamil Nadu's emergency response system, providing free and immediate ambulance services across the state. They are managed by GVK EMRI (Emergency Management and Research Institute) in partnership with the state government.</p>
+                                <h4><b>Scheme Details:</b></h4>
+                                <ul>
+                                    <li><b>Launch Year:</b> 108 (2008), 102 (2012)</li>
+                                    <li><b>Introduced by:</b> The Government of Tamil Nadu.</li>
+                                    <li><b>Objective:</b> To provide quick and effective pre-hospital emergency medical care and transport to patients in need.</li>
+                                    <li><b>Total Budget:</b> Funded by the state government as a public service.</li>
+                                    <li><b>Key Features:</b>
+                                        <ul>
+                                            <li><b>108:</b> A free, 24/7 emergency service for medical, police, and fire-related emergencies. Equipped with trained paramedics and life-support equipment.</li>
+                                            <li><b>102:</b> A dedicated free ambulance service for pregnant women and newborns. It provides transport from home to hospital and back, as well as inter-facility transfers.</li>
+                                        </ul>
+                                    </li>
+                                    <li><b>Eligibility Requirements:</b>
+                                        <ul>
+                                            <li>Available to all individuals in need of emergency medical transport, free of cost.</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="scheme-item" id="mtm" style="display:none;">
+                                <h3>`Makkalai Thedi Maruthuvam` (MTM)</h3>
+                                <p>This scheme is a proactive public health initiative that brings healthcare services directly to the doorstep of citizens, with a focus on non-communicable diseases and preventive care.</p>
+                                <h4><b>Scheme Details:</b></h4>
+                                <ul>
+                                    <li><b>Launch Year:</b> 2021</li>
+                                    <li><b>Introduced by:</b> Chief Minister M. K. Stalin.</li>
+                                    <li><b>Objective:</b> To reduce the burden of non-communicable diseases (NCDs) by providing early screening, diagnosis, and medicine delivery at the patient's home, especially for the elderly and those with limited mobility.</li>
+                                    <li><b>Total Budget:</b> Approximately ₹257 crore has been allocated for the initial phase of the scheme.</li>
+                                    <li><b>Key Features:</b>
+                                        <ul>
+                                            <li>A team of healthcare workers visits homes to screen for hypertension, diabetes, and other NCDs.</li>
+                                            <li>Free monthly supply of medicines is provided at the doorstep for diagnosed patients.</li>
+                                            <li>Patients also receive physiotherapy, palliative care, and follow-up services at home.</li>
+                                        </ul>
+                                    </li>
+                                    <li><b>Eligibility Requirements:</b>
+                                        <ul>
+                                            <li>Primarily for individuals diagnosed with NCDs or those at high risk, especially those <b>over 45 years old</b>.</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="scheme-item" id="amma-checkup" style="display:none;">
+                                <h3>Amma Master Health Check-up / Amma Arogya Thittam</h3>
+                                <p>The Amma Master Health Check-up scheme provides a comprehensive package of diagnostic tests and screenings to the public at an affordable or free cost, promoting preventive healthcare.</p>
+                                <h4><b>Scheme Details:</b></h4>
+                                <ul>
+                                    <li><b>Launch Year:</b> 2016</li>
+                                    <li><b>Introduced by:</b> The then Chief Minister, J. Jayalalithaa.</li>
+                                    <li><b>Objective:</b> To encourage citizens to undergo regular health check-ups for early detection of diseases like cancer, diabetes, and heart ailments.</li>
+                                    <li><b>Total Budget:</b> Funded by the state government.</li>
+                                    <li><b>Key Features:</b>
+                                        <ul>
+                                            <li>Offers a complete body check-up including blood tests, urine analysis, ECG, ultrasound scan, and X-ray.</li>
+                                            <li>The services are provided at government hospitals and medical college hospitals.</li>
+                                        </ul>
+                                    </li>
+                                    <li><b>Eligibility Requirements:</b>
+                                        <ul>
+                                            <li>Available to all citizens, with some packages being free for eligible low-income groups.</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="scheme-item" id="pmndp" style="display:none;">
+                                <h3>Pradhan Mantri National Dialysis Program (PMNDP)</h3>
+                                <p>A national-level scheme that aims to provide free dialysis services to patients from the Below Poverty Line (BPL) category at district hospitals, reducing the significant financial burden of chronic kidney disease treatment.</p>
+                                <h4><b>Scheme Details:</b></h4>
+                                <ul>
+                                    <li><b>Launch Year:</b> 2016</li>
+                                    <li><b>Introduced by:</b> The Government of India.</li>
+                                    <li><b>Objective:</b> To make dialysis services affordable and accessible to poor patients across India by establishing dialysis centers in all districts.</li>
+                                    <li><b>Total Budget:</b> A centrally-funded scheme under the National Health Mission.</li>
+                                    <li><b>Key Features:</b>
+                                        <ul>
+                                            <li>Provides free dialysis sessions for BPL patients in a "Hub and Spoke" model, with district hospitals acting as hubs.</li>
+                                            <li>Tamil Nadu has successfully implemented this scheme in several of its government hospitals.</li>
+                                        </ul>
+                                    </li>
+                                    <li><b>Eligibility Requirements:</b>
+                                        <ul>
+                                            <li>Patients from <b>Below Poverty Line (BPL)</b> families.</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="scheme-item" id="hmcpf" style="display:none;">
+                                <h3>Health Minister's Cancer Patient Fund (HMCPF)</h3>
+                                <p>The HMCPF is a crucial financial assistance scheme that supports poor cancer patients in their fight against the disease. It helps cover the high costs of cancer treatment, including chemotherapy and radiation therapy.</p>
+                                <h4><b>Scheme Details:</b></h4>
+                                <ul>
+                                    <li><b>Launch Year:</b> 2009</li>
+                                    <li><b>Introduced by:</b> The then Chief Minister, M. Karunanidhi.</li>
+                                    <li><b>Objective:</b> To provide financial aid to poor cancer patients who are undergoing treatment in government hospitals, ensuring that cost does not become a barrier to care.</li>
+                                    <li><b>Total Budget:</b> A dedicated fund managed by the Health Department.</li>
+                                    <li><b>Key Features:</b>
+                                        <ul>
+                                            <li>Provides financial assistance for cancer treatment, including surgical procedures, chemotherapy, and radiation therapy.</li>
+                                            <li>The assistance amount is based on the specific treatment and the patient's financial need.</li>
+                                        </ul>
+                                    </li>
+                                    <li><b>Eligibility Requirements:</b>
+                                        <ul>
+                                            <li>Patients from a <b>Below Poverty Line (BPL)</b> family.</li>
+                                            <li>Must be seeking treatment at a government hospital.</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="scheme-item" id="transtan" style="display:none;">
+                                <h3>Organ Transplant Program (`TRANSTAN`)</h3>
+                                <p>The Transplant Authority of Tamil Nadu (TRANSTAN) is a government body that oversees and regulates all organ donation and transplantation activities in the state. It is a pioneering program that has made Tamil Nadu a leader in organ donation in India.</p>
+                                <h4><b>Scheme Details:</b></h4>
+                                <ul>
+                                    <li><b>Launch Year:</b> 2014</li>
+                                    <li><b>Introduced by:</b> The Government of Tamil Nadu.</li>
+                                    <li><b>Objective:</b> To manage the entire process of organ donation and transplantation ethically and transparently, ensuring a fair and equitable allocation of organs to recipients.</li>
+                                    <li><b>Total Budget:</b> Funded by the state government to manage the registration, allocation, and coordination of transplants.</li>
+                                    <li><b>Key Features:</b>
+                                        <ul>
+                                            <li>TRANSTAN maintains a waitlist of patients needing transplants and matches them with available organs based on medical criteria.</li>
+                                            <li>It provides a single-window clearance for all transplant-related formalities.</li>
+                                            <li>The cost of the transplant is often covered for eligible patients under the CMCHIS or other government schemes.</li>
+                                        </ul>
+                                    </li>
+                                    <li><b>Eligibility Requirements:</b>
+                                        <ul>
+                                            <li>Patients must be registered with TRANSTAN through an empanelled hospital.</li>
+                                            <li>Medical eligibility for a transplant is determined by a hospital's transplant committee.</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="footer-container">
+            <div class="footer-about">
+                <div class="footer-logo">
+                    <img src="{{ url_for('static', filename='img/tn_logo.svg') }}" alt="Tamil Nadu Government Logo">
+                    <h3>Government of Tamil Nadu</h3>
+                </div>
+                <p>Providing accessible and secure healthcare solutions for all citizens through innovative technology.</p>
+            </div>
+            
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('home') }}">Home</a></li>
+                    <li><a href="{{ url_for('about') }}">About </a></li>
+                     <li><a href="{{ url_for('patient_register') }}">Patient Registration</a></li>
+                    <li><a href="{{ url_for('doctor_login') }}">Doctor Login</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-links">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="#">FAQs</a></li>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-links">
+                <h4>Contact</h4>
+                <ul>
+                    <li><i class="fas fa-phone"></i> +91 9876543210</li>
+                    <li><i class="fas fa-envelope"></i> ehrsystem2k25@gmail.com</li>
+                    <li><i class="fas fa-map-marker-alt"></i> Health Department, Chennai</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="copyright">
+            &copy; 2025 Government of Tamil Nadu. All Rights Reserved.
+        </div>
+    </footer>
+
+    <script>
+        // Simple language selector functionality
+        document.querySelector('.language-selector').addEventListener('change', function() {
+            console.log('Language changed to:', this.value);
+        });
+
+        // Scheme navigation functionality
+        function showScheme(schemeId) {
+            // Hide all scheme items
+            document.querySelectorAll('.scheme-item').forEach(item => {
+                item.style.display = 'none';
+            });
+            
+            // Show selected scheme
+            document.getElementById(schemeId).style.display = 'block';
+            
+            // Update active card
+            document.querySelectorAll('.scheme-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+        }
+
+        // Initialize the first scheme as visible
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show CMCHIS by default
+            document.getElementById('cmchis').style.display = 'block';
+            
+            // Set first card as active
+            document.querySelector('.scheme-card').classList.add('active');
+        });
+    </script>
+    {% include 'global_features.html' %}
+</body>
+</html>

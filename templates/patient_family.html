@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Family Health Accounts - EHR Management</title>
+    <meta name="description" content="Manage health records for your entire family from one EHR account." />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <style>
+        :root { --glass-panel: rgba(255,255,255,0.65); --glass-border: rgba(255,255,255,0.4); }
+        body.dark-mode { --glass-panel: rgba(30,41,59,0.7); --glass-border: rgba(255,255,255,0.1); }
+
+        .premium-card {
+            background: var(--glass-panel);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px; padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        /* Member Cards */
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 20px;
+        }
+        .member-card {
+            background: var(--glass-panel);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px; padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative; overflow: hidden;
+        }
+        .member-card::before {
+            content: ''; position: absolute;
+            top: 0; left: 0; right: 0; height: 5px;
+        }
+        .member-card.primary::before { background: linear-gradient(90deg, #2563eb, #8b5cf6); }
+        .member-card.spouse::before { background: linear-gradient(90deg, #ec4899, #f43f5e); }
+        .member-card.child::before { background: linear-gradient(90deg, #f59e0b, #10b981); }
+        .member-card.parent::before { background: linear-gradient(90deg, #0ea5e9, #6366f1); }
+
+        .member-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .member-avatar {
+            width: 80px; height: 80px; border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; font-weight: 700; color: white;
+        }
+        .member-name { font-family: 'Outfit'; font-size: 1.15rem; font-weight: 700; margin-bottom: 4px; color: var(--text-heading); }
+        .member-relation { font-size: 0.8rem; color: var(--text-color-light); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+        .member-detail { font-size: 0.82rem; color: var(--text-color-light); margin-bottom: 4px; }
+        .member-actions { display: flex; gap: 8px; justify-content: center; margin-top: 15px; }
+        .member-btn {
+            padding: 7px 14px; border-radius: 8px; font-size: 0.8rem;
+            font-weight: 600; cursor: pointer; transition: 0.2s; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .member-btn-primary { background: rgba(37,99,235,0.1); color: #2563eb; border: 1px solid rgba(37,99,235,0.2); }
+        .member-btn-primary:hover { background: #2563eb; color: white; }
+        .member-btn-danger { background: rgba(239,68,68,0.08); color: #ef4444; border: 1px solid rgba(239,68,68,0.15); }
+        .member-btn-danger:hover { background: #ef4444; color: white; }
+
+        /* Add Member Card */
+        .add-member-card {
+            background: rgba(37,99,235,0.04);
+            border: 2px dashed rgba(37,99,235,0.3);
+            border-radius: 20px; padding: 25px;
+            text-align: center; cursor: pointer;
+            transition: all 0.3s;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            min-height: 260px;
+        }
+        .add-member-card:hover { background: rgba(37,99,235,0.08); border-color: #2563eb; transform: translateY(-4px); }
+        .add-member-card i { font-size: 2.5rem; color: #2563eb; margin-bottom: 12px; }
+
+        /* Modal */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.5); z-index: 9999;
+            align-items: center; justify-content: center;
+            backdrop-filter: blur(6px);
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            background: white; border-radius: 24px;
+            width: 90%; max-width: 480px;
+            padding: 35px; position: relative;
+        }
+        body.dark-mode .modal-box { background: #1e293b; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .form-field { margin-bottom: 18px; }
+        .form-field label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 6px; color: var(--text-heading); }
+        .form-field input, .form-field select {
+            width: 100%; padding: 12px 14px;
+            border-radius: 10px; border: 1.5px solid var(--border-color);
+            background: rgba(255,255,255,0.6); font-family: 'Poppins'; font-size: 0.9rem;
+            color: var(--text-heading); outline: none; transition: 0.2s;
+        }
+        body.dark-mode .form-field input, body.dark-mode .form-field select { background: rgba(15,23,42,0.6); border-color: rgba(255,255,255,0.1); color: white; }
+        .form-field input:focus, .form-field select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+
+        /* Health Summary mini-cards */
+        .health-mini {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px; margin-top: 10px;
+        }
+        .health-mini-card {
+            background: rgba(255,255,255,0.5);
+            border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 12px; padding: 12px;
+            text-align: center;
+        }
+        body.dark-mode .health-mini-card { background: rgba(15,23,42,0.4); border-color: rgba(255,255,255,0.06); }
+        .health-mini-card .val { font-size: 1.2rem; font-weight: 700; font-family: 'Outfit'; }
+        .health-mini-card .key { font-size: 0.72rem; color: var(--text-color-light); margin-top: 2px; }
+    </style>
+</head>
+<body>
+    {% include '_header.html' %}
+
+    <main class="container">
+        <!-- Breadcrumb -->
+        <div style="font-size:0.9rem;color:var(--text-color-light);margin-bottom:20px;">
+            <a href="{{ url_for('patient_dashboard') }}" style="color:var(--text-color-light);text-decoration:none;"><i class="fas fa-home"></i></a> / <a href="{{ url_for('patient_dashboard') }}" style="color:var(--text-color-light);text-decoration:none;">Dashboard</a> / Family Accounts
+        </div>
+
+        <!-- Header -->
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:30px;">
+            <div>
+                <h1 style="font-family:'Outfit';font-size:2rem;background:linear-gradient(135deg,#f59e0b,#2563eb);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:5px;">Family Health Hub</h1>
+                <p style="color:var(--text-color-light);">Manage and switch between health records for all your dependents from one account.</p>
+            </div>
+            <button onclick="openAddModal()" style="padding:12px 24px;background:linear-gradient(135deg,#f59e0b,#d97706);color:white;border:none;border-radius:30px;font-weight:700;font-family:'Outfit';font-size:0.95rem;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 8px 20px rgba(245,158,11,0.3);transition:0.2s;">
+                <i class="fas fa-user-plus"></i> Add Family Member
+            </button>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}" style="margin-bottom:20px;">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Members Grid -->
+        <div class="members-grid" id="members-grid">
+            <!-- Primary (Self) -->
+            <div class="member-card primary">
+                <div class="member-avatar" style="background:linear-gradient(135deg,#2563eb,#8b5cf6);">K</div>
+                <div class="member-name">{{ patient.get('name', 'You') if patient else 'Kavin Sivam' }}</div>
+                <div class="member-relation">Self (Primary)</div>
+                <div class="member-detail"><i class="fas fa-birthday-cake" style="color:#f59e0b;"></i> 24 yrs</div>
+                <div class="member-detail"><i class="fas fa-tint" style="color:#ef4444;"></i> Blood: O+</div>
+                <div class="health-mini">
+                    <div class="health-mini-card"><div class="val" style="color:#10b981;">88</div><div class="key">Health Score</div></div>
+                    <div class="health-mini-card"><div class="val" style="color:#2563eb;">12</div><div class="key">Reports</div></div>
+                </div>
+                <div class="member-actions">
+                    <a href="{{ url_for('patient_dashboard') }}" class="member-btn member-btn-primary"><i class="fas fa-folder-open"></i> Open</a>
+                </div>
+            </div>
+
+            <!-- Spouse -->
+            <div class="member-card spouse">
+                <div class="member-avatar" style="background:linear-gradient(135deg,#ec4899,#f43f5e);">P</div>
+                <div class="member-name">Priya Sivam</div>
+                <div class="member-relation">Spouse</div>
+                <div class="member-detail"><i class="fas fa-birthday-cake" style="color:#f59e0b;"></i> 22 yrs</div>
+                <div class="member-detail"><i class="fas fa-tint" style="color:#ef4444;"></i> Blood: A+</div>
+                <div class="health-mini">
+                    <div class="health-mini-card"><div class="val" style="color:#10b981;">92</div><div class="key">Health Score</div></div>
+                    <div class="health-mini-card"><div class="val" style="color:#2563eb;">7</div><div class="key">Reports</div></div>
+                </div>
+                <div class="member-actions">
+                    <button class="member-btn member-btn-primary" onclick="viewMemberRecords('Priya Sivam')"><i class="fas fa-folder-open"></i> Open</button>
+                    <button class="member-btn member-btn-danger" onclick="removeMember(this, 'Priya Sivam')"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>
+
+            <!-- Child -->
+            <div class="member-card child">
+                <div class="member-avatar" style="background:linear-gradient(135deg,#f59e0b,#10b981);">A</div>
+                <div class="member-name">Arjun Sivam</div>
+                <div class="member-relation">Child (Son)</div>
+                <div class="member-detail"><i class="fas fa-birthday-cake" style="color:#f59e0b;"></i> 4 yrs</div>
+                <div class="member-detail"><i class="fas fa-tint" style="color:#ef4444;"></i> Blood: O+</div>
+                <div class="health-mini">
+                    <div class="health-mini-card"><div class="val" style="color:#10b981;">96</div><div class="key">Health Score</div></div>
+                    <div class="health-mini-card"><div class="val" style="color:#2563eb;">3</div><div class="key">Reports</div></div>
+                </div>
+                <div class="member-actions">
+                    <button class="member-btn member-btn-primary" onclick="viewMemberRecords('Arjun Sivam')"><i class="fas fa-folder-open"></i> Open</button>
+                    <button class="member-btn member-btn-danger" onclick="removeMember(this, 'Arjun Sivam')"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>
+
+            <!-- Parent -->
+            <div class="member-card parent">
+                <div class="member-avatar" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);">R</div>
+                <div class="member-name">Rajagopalan S.</div>
+                <div class="member-relation">Father</div>
+                <div class="member-detail"><i class="fas fa-birthday-cake" style="color:#f59e0b;"></i> 58 yrs</div>
+                <div class="member-detail"><i class="fas fa-tint" style="color:#ef4444;"></i> Blood: B+</div>
+                <div class="health-mini">
+                    <div class="health-mini-card"><div class="val" style="color:#f59e0b;">71</div><div class="key">Health Score</div></div>
+                    <div class="health-mini-card"><div class="val" style="color:#2563eb;">28</div><div class="key">Reports</div></div>
+                </div>
+                <div class="member-actions">
+                    <button class="member-btn member-btn-primary" onclick="viewMemberRecords('Rajagopalan S.')"><i class="fas fa-folder-open"></i> Open</button>
+                    <button class="member-btn member-btn-danger" onclick="removeMember(this, 'Rajagopalan S.')"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>
+
+            <!-- Add New -->
+            <div class="add-member-card" onclick="openAddModal()">
+                <i class="fas fa-user-plus"></i>
+                <h3 style="font-family:'Outfit';font-size:1.1rem;color:var(--text-heading);margin-bottom:6px;">Add Member</h3>
+                <p style="font-size:0.85rem;color:var(--text-color-light);">Link a new dependent, spouse, or parent to your family health account.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Member Modal -->
+    <div class="modal-overlay" id="add-modal">
+        <div class="modal-box">
+            <button onclick="closeAddModal()" style="position:absolute;top:15px;right:15px;background:rgba(0,0,0,0.06);border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;color:var(--text-color-light);"><i class="fas fa-times"></i></button>
+            <h3 style="font-family:'Outfit';font-size:1.5rem;margin-bottom:5px;color:var(--text-heading);">Add Family Member</h3>
+            <p style="color:var(--text-color-light);font-size:0.9rem;margin-bottom:25px;">Fill in the details below to link a dependent to your account.</p>
+
+            <form id="add-member-form" onsubmit="addMember(event)">
+                <div class="form-row">
+                    <div class="form-field">
+                        <label>First Name</label>
+                        <input type="text" id="m-first" placeholder="e.g. Priya" required>
+                    </div>
+                    <div class="form-field">
+                        <label>Last Name</label>
+                        <input type="text" id="m-last" placeholder="e.g. Sivam" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-field">
+                        <label>Relationship</label>
+                        <select id="m-relation" required>
+                            <option value="">Select...</option>
+                            <option>Spouse</option>
+                            <option>Child (Son)</option>
+                            <option>Child (Daughter)</option>
+                            <option>Father</option>
+                            <option>Mother</option>
+                            <option>Sibling</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label>Date of Birth</label>
+                        <input type="date" id="m-dob" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-field">
+                        <label>Blood Group</label>
+                        <select id="m-blood" required>
+                            <option value="">Select...</option>
+                            <option>A+</option><option>A-</option>
+                            <option>B+</option><option>B-</option>
+                            <option>O+</option><option>O-</option>
+                            <option>AB+</option><option>AB-</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label>Aadhaar (Last 4)</label>
+                        <input type="text" id="m-aadhaar" maxlength="4" placeholder="XXXX">
+                    </div>
+                </div>
+                <button type="submit" style="width:100%;padding:14px;background:linear-gradient(135deg,#f59e0b,#d97706);color:white;border:none;border-radius:12px;font-weight:700;font-family:'Outfit';font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+                    <i class="fas fa-user-plus"></i> Add to Family Account
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {% include 'global_features.html' %}
+    <script>
+        const RELATION_COLORS = {
+            'Spouse': ['#ec4899','#f43f5e','spouse'],
+            'Child (Son)': ['#f59e0b','#10b981','child'],
+            'Child (Daughter)': ['#f59e0b','#10b981','child'],
+            'Father': ['#0ea5e9','#6366f1','parent'],
+            'Mother': ['#0ea5e9','#6366f1','parent'],
+            'Sibling': ['#8b5cf6','#2563eb','parent'],
+        };
+
+        function openAddModal() { document.getElementById('add-modal').classList.add('open'); }
+        function closeAddModal() { document.getElementById('add-modal').classList.remove('open'); }
+        document.getElementById('add-modal').addEventListener('click', e => { if (e.target === document.getElementById('add-modal')) closeAddModal(); });
+
+        function viewMemberRecords(name) {
+            alert(`Opening health records for ${name}...\n\n(In production, this switches the active session to this family member's EHR records.)`);
+        }
+
+        function removeMember(btn, name) {
+            if (confirm(`Remove ${name} from your family account?`)) {
+                const card = btn.closest('.member-card');
+                card.style.transition = 'all 0.4s ease';
+                card.style.opacity = '0';
+                card.style.transform = 'scale(0.8)';
+                setTimeout(() => card.remove(), 400);
+            }
+        }
+
+        function addMember(event) {
+            event.preventDefault();
+            const first = document.getElementById('m-first').value;
+            const last = document.getElementById('m-last').value;
+            const relation = document.getElementById('m-relation').value;
+            const dob = document.getElementById('m-dob').value;
+            const blood = document.getElementById('m-blood').value;
+            const name = `${first} ${last}`;
+            const initials = first[0].toUpperCase();
+            const colors = RELATION_COLORS[relation] || ['#64748b','#94a3b8','primary'];
+            const age = dob ? Math.floor((new Date() - new Date(dob)) / 31557600000) : '?';
+
+            const grid = document.getElementById('members-grid');
+            const addBtn = grid.querySelector('.add-member-card');
+
+            const card = document.createElement('div');
+            card.className = `member-card ${colors[2]}`;
+            card.style.opacity = '0';
+            card.style.transform = 'scale(0.8)';
+            card.innerHTML = `
+                <div class="member-avatar" style="background:linear-gradient(135deg,${colors[0]},${colors[1]});">${initials}</div>
+                <div class="member-name">${name}</div>
+                <div class="member-relation">${relation}</div>
+                <div class="member-detail"><i class="fas fa-birthday-cake" style="color:#f59e0b;"></i> ${age} yrs</div>
+                <div class="member-detail"><i class="fas fa-tint" style="color:#ef4444;"></i> Blood: ${blood}</div>
+                <div class="health-mini">
+                    <div class="health-mini-card"><div class="val" style="color:#10b981;">—</div><div class="key">Health Score</div></div>
+                    <div class="health-mini-card"><div class="val" style="color:#2563eb;">0</div><div class="key">Reports</div></div>
+                </div>
+                <div class="member-actions">
+                    <button class="member-btn member-btn-primary" onclick="viewMemberRecords('${name}')"><i class="fas fa-folder-open"></i> Open</button>
+                    <button class="member-btn member-btn-danger" onclick="removeMember(this, '${name}')"><i class="fas fa-trash"></i></button>
+                </div>`;
+
+            grid.insertBefore(card, addBtn);
+            setTimeout(() => { card.style.transition = 'all 0.4s ease'; card.style.opacity = '1'; card.style.transform = 'scale(1)'; }, 50);
+            closeAddModal();
+            document.getElementById('add-member-form').reset();
+        }
+    </script>
+</body>
+</html>

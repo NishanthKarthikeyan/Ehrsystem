@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Health Insights - Patient Dashboard</title>
+    
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <!-- Embedded CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <style>
+        :root {
+            --glass-panel: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --card-radius: 24px;
+        }
+        body.dark-mode {
+            --glass-panel: rgba(30, 41, 59, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        .ai-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+            margin-top: 30px;
+            margin-bottom: 50px;
+        }
+
+        @media(min-width: 992px) {
+            .ai-layout { grid-template-columns: 1fr 1fr; }
+        }
+
+        .ai-card {
+            background: var(--glass-panel);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--card-radius);
+            padding: 40px;
+            box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-card-title {
+            font-family: 'Outfit';
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        body.dark-mode .ai-card-title { color: #f8fafc; }
+
+        /* The AI Form */
+        .ai-form-group {
+            margin-bottom: 25px;
+        }
+        .ai-form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-heading);
+            font-size: 1.05rem;
+        }
+        .ai-input {
+            width: 100%;
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.6);
+            font-family: 'Poppins';
+            font-size: 1.1rem;
+            color: var(--text-color);
+            transition: 0.3s;
+        }
+        body.dark-mode .ai-input { background: rgba(15, 23, 42, 0.6); color: white; border-color: rgba(255,255,255,0.1); }
+        .ai-input:focus { border-color: #8b5cf6; outline: none; box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1); }
+
+        .btn-ai-analyze {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #8b5cf6, #4f46e5);
+            color: white;
+            font-family: 'Outfit';
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.3);
+        }
+        .btn-ai-analyze:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(139, 92, 246, 0.4); }
+
+        /* Radial Progress Gauge */
+        .gauge-container {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            margin: 0 auto 30px;
+        }
+        
+        .circular-chart { display: block; margin: 0 auto; max-width: 80%; max-height: 250px; }
+        .circle-bg { fill: none; stroke: rgba(139, 92, 246, 0.1); stroke-width: 3.8; }
+        .circle { fill: none; stroke-width: 2.8; stroke-linecap: round; transition: stroke-dasharray 1.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        /* Default stroke color before calc */
+        #gauge-path { stroke: #8b5cf6; }
+
+        .percentage {
+            fill: var(--text-heading);
+            font-family: 'Outfit';
+            font-size: 0.5em;
+            text-anchor: middle;
+            font-weight: 700;
+        }
+        .percentage-label {
+            fill: var(--text-color-light);
+            font-family: 'Poppins';
+            font-size: 0.15em;
+            text-anchor: middle;
+        }
+        body.dark-mode .percentage { fill: white; }
+
+        .ai-result-text {
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--text-color-light);
+            line-height: 1.6;
+        }
+        
+        .ai-insight-box {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 12px;
+            background: rgba(139, 92, 246, 0.1);
+            border-left: 4px solid #8b5cf6;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .ai-insight-box h4 { font-family: 'Outfit'; color: #8b5cf6; margin-bottom: 10px; }
+        
+        /* Loader */
+        .ai-scanning {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.9); backdrop-filter: blur(5px);
+            z-index: 10; display: none; flex-direction: column; align-items: center; justify-content: center;
+        }
+        body.dark-mode .ai-scanning { background: rgba(15,23,42,0.9); }
+        
+        .scanner-beam {
+            width: 80%; height: 2px; background: #8b5cf6;
+            box-shadow: 0 0 15px 5px rgba(139, 92, 246, 0.4);
+            animation: scanLine 1.5s infinite alternate ease-in-out;
+        }
+        @keyframes scanLine { from { transform: translateY(-50px); } to { transform: translateY(50px); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+    </style>
+</head>
+<body>
+    {% include '_header.html' %}
+
+    <main class="container">
+        
+        <div style="font-size: 0.9rem; color: var(--text-color-light); margin-bottom: 15px;">
+            <a href="{{ url_for('patient_dashboard') }}" style="color:var(--text-color-light); text-decoration:none;"><i class="fas fa-home"></i> / Dashboard</a> / AI Insights
+        </div>
+
+        <div style="margin-bottom: 30px;">
+            <h1 style="font-family: 'Outfit'; font-size: 2.2rem; background: linear-gradient(135deg, #8b5cf6, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                <i class="fas fa-brain"></i> AI Health Risk Analyzer
+            </h1>
+            <p style="color: var(--text-color-light); font-size: 1.05rem;">Enter your current vitals to instantly generate an AI-powered health risk assessment.</p>
+        </div>
+
+        <div class="ai-layout">
+            
+            <!-- Left Side: Input Form -->
+            <div class="ai-card">
+                <h2 class="ai-card-title"><i class="fas fa-notes-medical"></i> Enter Your Vitals</h2>
+                
+                <form id="ai-form" onsubmit="event.preventDefault(); analyzeVitals();">
+                    <div class="ai-form-group">
+                        <label>Age</label>
+                        <input type="number" id="v_age" class="ai-input" placeholder="e.g. 45" required min="1" max="120">
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="ai-form-group">
+                            <label>Weight (kg)</label>
+                            <input type="number" id="v_weight" class="ai-input" placeholder="e.g. 75" required min="10">
+                        </div>
+                        <div class="ai-form-group">
+                            <label>Height (cm)</label>
+                            <input type="number" id="v_height" class="ai-input" placeholder="e.g. 175" required min="50">
+                        </div>
+                    </div>
+                    
+                    <div class="ai-form-group">
+                        <label>Systolic Blood Pressure (mmHg)</label>
+                        <input type="number" id="v_bp" class="ai-input" placeholder="e.g. 120" required min="70">
+                    </div>
+                    
+                    <button type="submit" class="btn-ai-analyze">
+                        <i class="fas fa-magic"></i> Run AI Analysis
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Right Side: AI Dashboard Output -->
+            <div class="ai-card" id="results-card">
+                
+                <!-- Scanning Overlay -->
+                <div class="ai-scanning" id="scanner-overlay">
+                    <i class="fas fa-brain" style="font-size: 3rem; color: #8b5cf6; margin-bottom: 20px; animation: pulse-glow 1s infinite;"></i>
+                    <h3 style="color: var(--text-heading); font-family: 'Outfit';">AI is analyzing your vitals...</h3>
+                    <div class="scanner-beam" style="margin-top: 30px;"></div>
+                </div>
+
+                <h2 class="ai-card-title"><i class="fas fa-chart-pie"></i> Your Risk Score</h2>
+                
+                <div class="gauge-container">
+                    <svg viewBox="0 0 36 36" class="circular-chart">
+                        <!-- Background Circle -->
+                        <path class="circle-bg"
+                            d="M18 2.0845
+                            a 15.9155 15.9155 0 0 1 0 31.831
+                            a 15.9155 15.9155 0 0 1 0 -31.831"
+                        />
+                        <!-- Progress Circle -->
+                        <path class="circle"
+                            id="gauge-path"
+                            stroke-dasharray="0, 100"
+                            d="M18 2.0845
+                            a 15.9155 15.9155 0 0 1 0 31.831
+                            a 15.9155 15.9155 0 0 1 0 -31.831"
+                        />
+                        <text x="18" y="20.35" class="percentage" id="score-text">0%</text>
+                        <text x="18" y="24" class="percentage-label">Risk Level</text>
+                    </svg>
+                </div>
+                
+                <div class="ai-result-text" id="result-text">
+                    Fill out the form and click "Run AI Analysis" to see your predicted risk score based on medical algorithms.
+                </div>
+                
+                <div class="ai-insight-box" id="insight-box">
+                    <h4 id="insight-title"><i class="fas fa-lightbulb"></i> Clinical Insight</h4>
+                    <p id="insight-body" style="color: var(--text-heading); line-height: 1.5;"></p>
+                </div>
+                
+            </div>
+            
+        </div>
+
+    </main>
+
+    {% include 'global_features.html' %}
+
+    <script>
+        function analyzeVitals() {
+            // Show Scanner Overlay
+            document.getElementById('scanner-overlay').style.display = 'flex';
+            
+            // Get values
+            const age = parseFloat(document.getElementById('v_age').value);
+            const weight = parseFloat(document.getElementById('v_weight').value);
+            const height = parseFloat(document.getElementById('v_height').value);
+            const bp = parseFloat(document.getElementById('v_bp').value);
+            
+            // Calculate BMI
+            const heightM = height / 100;
+            const bmi = weight / (heightM * heightM);
+            
+            // Artificial Risk Scoring Algorithm (For demonstration)
+            let riskScore = 15; // Base risk
+            
+            if(age > 45) riskScore += 15;
+            if(age > 60) riskScore += 10;
+            
+            if(bmi > 25) riskScore += 20;
+            if(bmi > 30) riskScore += 15;
+            
+            if(bp > 130) riskScore += 20;
+            if(bp > 140) riskScore += 15;
+            
+            if(riskScore > 95) riskScore = 95; // Cap at 95%
+            
+            // Simulate AI processing time
+            setTimeout(() => {
+                document.getElementById('scanner-overlay').style.display = 'none';
+                updateGauge(riskScore, bmi, bp);
+            }, 2500);
+        }
+
+        function updateGauge(score, bmi, bp) {
+            const gaugePath = document.getElementById('gauge-path');
+            const scoreText = document.getElementById('score-text');
+            const resultText = document.getElementById('result-text');
+            const insightBox = document.getElementById('insight-box');
+            const insightTitle = document.getElementById('insight-title');
+            const insightBody = document.getElementById('insight-body');
+            
+            // Animate Gauge
+            gaugePath.style.strokeDasharray = `${score}, 100`;
+            
+            // Counter Animation
+            let current = 0;
+            const step = Math.max(1, Math.floor(score / 30));
+            const timer = setInterval(() => {
+                current += step;
+                if(current >= score) {
+                    current = score;
+                    clearInterval(timer);
+                }
+                scoreText.textContent = current + "%";
+            }, 30);
+            
+            // Set Colors & Text based on severity
+            let color = "#10b981"; // Green
+            let status = "Low Risk";
+            let msg = `Your BMI is ${bmi.toFixed(1)}. You have a very healthy profile.`;
+            
+            if(score > 40) {
+                color = "#f59e0b"; // Yellow
+                status = "Moderate Risk";
+                msg = `Your BMI is ${bmi.toFixed(1)}. Consider adding more cardiovascular exercise to your routine.`;
+            }
+            if(score > 70) {
+                color = "#ef4444"; // Red
+                status = "High Risk";
+                msg = `Your BMI is ${bmi.toFixed(1)} and BP is ${bp}. You are at an elevated risk. We strongly recommend scheduling a consultation.`;
+                insightTitle.innerHTML = `<i class="fas fa-exclamation-circle"></i> Action Required`;
+                insightTitle.style.color = "#ef4444";
+                insightBox.style.borderLeftColor = "#ef4444";
+                insightBox.style.backgroundColor = "rgba(239, 68, 68, 0.1)";
+            } else {
+                insightTitle.innerHTML = `<i class="fas fa-lightbulb"></i> Clinical Insight`;
+                insightTitle.style.color = color;
+                insightBox.style.borderLeftColor = color;
+                insightBox.style.backgroundColor = `rgba(16, 185, 129, 0.1)`;
+                if(color === "#f59e0b") insightBox.style.backgroundColor = `rgba(245, 158, 11, 0.1)`;
+            }
+            
+            gaugePath.style.stroke = color;
+            
+            resultText.innerHTML = `<strong>Status: ${status}</strong>`;
+            
+            insightBody.innerText = msg;
+            insightBox.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

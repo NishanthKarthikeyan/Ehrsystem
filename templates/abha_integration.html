@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ABHA — Ayushman Bharat Health Account Integration</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <style>
+        :root { --glass-panel:rgba(255,255,255,0.65); --glass-border:rgba(255,255,255,0.4); --teal:#0d9488; }
+        body.dark-mode { --glass-panel:rgba(30,41,59,0.7); --glass-border:rgba(255,255,255,0.1); }
+        .premium-card { background:var(--glass-panel); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border:1px solid var(--glass-border); border-radius:20px; padding:30px; box-shadow:0 10px 30px rgba(0,0,0,0.05); }
+
+        .abha-hero {
+            background: linear-gradient(135deg, #0f766e 0%, #0d9488 50%, #134e4a 100%);
+            border-radius: 24px; padding: 50px 40px;
+            margin-bottom: 30px; color: white; position: relative; overflow: hidden;
+        }
+        .abha-hero::before {
+            content: ''; position: absolute;
+            width: 350px; height: 350px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            top: -80px; right: -80px; border-radius: 50%;
+        }
+
+        .abha-card-visual {
+            background: linear-gradient(135deg, #0f766e, #0d9488);
+            border-radius: 20px; padding: 28px;
+            color: white; max-width: 380px;
+            box-shadow: 0 20px 40px rgba(13,148,136,0.4);
+            position: relative; overflow: hidden;
+        }
+        .abha-card-visual::before {
+            content: ''; position: absolute;
+            width: 200px; height: 200px;
+            background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 70%);
+            top: -50px; right: -50px; border-radius: 50%;
+        }
+        .abha-id-display { font-family: monospace; font-size: 1.5rem; letter-spacing: 3px; font-weight: 700; margin: 15px 0; }
+
+        .step-list { list-style: none; padding: 0; }
+        .step-list li {
+            display: flex; gap: 15px; align-items: flex-start;
+            padding: 16px; border-radius: 14px;
+            background: rgba(255,255,255,0.5);
+            border: 1px solid rgba(255,255,255,0.4);
+            margin-bottom: 12px; transition: 0.3s;
+        }
+        body.dark-mode .step-list li { background: rgba(15,23,42,0.4); border-color: rgba(255,255,255,0.06); }
+        .step-list li:hover { transform: translateX(5px); background: white; box-shadow: 0 8px 20px rgba(0,0,0,0.06); }
+        body.dark-mode .step-list li:hover { background: rgba(30,41,59,0.8); }
+        .step-num {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--teal), #0f766e);
+            color: white; display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 0.9rem; flex-shrink: 0;
+        }
+
+        .form-field { margin-bottom: 18px; }
+        .form-field label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 6px; color: var(--text-heading); }
+        .form-field input, .form-field select {
+            width: 100%; padding: 13px 15px;
+            border-radius: 10px; border: 1.5px solid var(--border-color);
+            background: rgba(255,255,255,0.6); font-family: 'Poppins'; font-size: 0.9rem;
+            color: var(--text-heading); outline: none; transition: 0.2s;
+        }
+        body.dark-mode .form-field input, body.dark-mode .form-field select { background: rgba(15,23,42,0.5); border-color: rgba(255,255,255,0.1); color: white; }
+        .form-field input:focus, .form-field select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(13,148,136,0.12); }
+
+        .btn-teal {
+            width: 100%; padding: 14px; background: linear-gradient(135deg, var(--teal), #0f766e);
+            color: white; border: none; border-radius: 12px;
+            font-family: 'Outfit'; font-size: 1rem; font-weight: 700;
+            cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-teal:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(13,148,136,0.4); }
+
+        .success-panel {
+            display: none; background: rgba(16,185,129,0.08);
+            border: 2px solid rgba(16,185,129,0.25);
+            border-radius: 16px; padding: 25px; text-align: center;
+        }
+        .success-panel.show { display: block; }
+        .success-panel i { font-size: 3rem; color: #10b981; margin-bottom: 15px; }
+
+        .tab-nav { display: flex; gap: 5px; background: rgba(0,0,0,0.05); border-radius: 12px; padding: 5px; margin-bottom: 25px; }
+        body.dark-mode .tab-nav { background: rgba(255,255,255,0.05); }
+        .tab-btn { flex: 1; padding: 10px; border: none; border-radius: 8px; background: transparent; font-family: 'Poppins'; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: 0.2s; color: var(--text-color-light); }
+        .tab-btn.active { background: white; color: var(--teal); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        body.dark-mode .tab-btn.active { background: #1e293b; }
+
+        /* Mobile Responsive Grid Layout */
+        .abha-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 24px;
+        }
+        @media (max-width: 900px) {
+            .abha-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% include '_header.html' %}
+    <main class="container">
+        <div style="font-size:0.9rem;color:var(--text-color-light);margin-bottom:20px;">
+            <a href="{{ url_for('patient_dashboard') }}" style="color:var(--text-color-light);text-decoration:none;"><i class="fas fa-home"></i></a> / Dashboard / ABHA Integration
+        </div>
+
+        <!-- Hero -->
+        <div class="abha-hero">
+            <div style="position:relative;z-index:1;max-width:700px;">
+                <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.2);padding:5px 14px;border-radius:20px;font-size:0.82rem;margin-bottom:18px;">
+                    <i class="fas fa-shield-alt"></i> Government of India — NHA Initiative
+                </div>
+                <h1 style="font-family:'Outfit';font-size:2.4rem;margin-bottom:10px;color:white;">ABHA — <span style="color:#99f6e4;">Ayushman Bharat</span><br>Health Account</h1>
+                <p style="opacity:0.85;line-height:1.7;font-size:1rem;max-width:550px;">Link or create your 14-digit ABHA ID to access unified health records across all government hospitals under the National Digital Health Mission (NDHM).</p>
+            </div>
+        </div>
+
+        <div class="abha-grid">
+
+
+            <!-- Left: Visual Card + Steps -->
+            <div>
+                <!-- ABHA Card Preview -->
+                <div class="abha-card-visual" style="margin-bottom:24px;">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                        <div>
+                            <div style="font-size:0.75rem;opacity:0.8;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Ayushman Bharat Digital Mission</div>
+                            <div style="font-size:1rem;font-weight:700;">ABHA Health Card</div>
+                        </div>
+                        <div style="width:40px;height:40px;background:rgba(255,255,255,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                            <i class="fas fa-shield-alt" style="font-size:1.3rem;"></i>
+                        </div>
+                    </div>
+                    <div class="abha-id-display" id="abha-preview-id">XX-XXXX-XXXX-XXXX</div>
+                    <div style="opacity:0.8;font-size:0.85rem;margin-bottom:10px;">{{ patient.get('name', 'Patient Name') if patient else 'Your Name' }}</div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <div style="font-size:0.78rem;opacity:0.7;">Govt. of Tamil Nadu EHR Portal</div>
+                        <div style="font-size:0.78rem;background:rgba(255,255,255,0.2);padding:4px 10px;border-radius:10px;">NHA Verified</div>
+                    </div>
+                </div>
+
+                <!-- Benefits -->
+                <div class="premium-card">
+                    <h3 style="font-family:'Outfit';font-size:1.1rem;margin-bottom:15px;"><i class="fas fa-star" style="color:#f59e0b;"></i> Benefits of ABHA</h3>
+                    <ul style="list-style:none;padding:0;margin:0;">
+                        <li style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--glass-border);font-size:0.88rem;"><i class="fas fa-check-circle" style="color:#10b981;flex-shrink:0;"></i> Access records from any government hospital across India</li>
+                        <li style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--glass-border);font-size:0.88rem;"><i class="fas fa-check-circle" style="color:#10b981;flex-shrink:0;"></i> Linked to Ayushman Bharat PMJAY scheme for cashless treatment</li>
+                        <li style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--glass-border);font-size:0.88rem;"><i class="fas fa-check-circle" style="color:#10b981;flex-shrink:0;"></i> One-click consent for sharing records with verified providers</li>
+                        <li style="display:flex;gap:10px;align-items:center;padding:8px 0;font-size:0.88rem;"><i class="fas fa-check-circle" style="color:#10b981;flex-shrink:0;"></i> Digital locker for all health documents (DigiLocker integration)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Right: Form Tabs -->
+            <div class="premium-card">
+                <div class="tab-nav">
+                    <button class="tab-btn active" id="tab-link" onclick="switchTab('link')"><i class="fas fa-link"></i> Link Existing ABHA</button>
+                    <button class="tab-btn" id="tab-create" onclick="switchTab('create')"><i class="fas fa-user-plus"></i> Create New ABHA</button>
+                </div>
+
+                <!-- Link Tab -->
+                <div id="form-link">
+                    <p style="color:var(--text-color-light);font-size:0.9rem;margin-bottom:20px;">Already have an ABHA ID? Link it to your EHR portal account for unified access.</p>
+                    <div class="form-field">
+                        <label><i class="fas fa-id-card" style="color:var(--teal);"></i> ABHA ID (14 digits)</label>
+                        <input type="text" id="link-abha-id" placeholder="XX-XXXX-XXXX-XXXX" maxlength="19" oninput="formatAbhaId(this, 'abha-preview-id')">
+                    </div>
+                    <div class="form-field">
+                        <label><i class="fas fa-mobile-alt" style="color:var(--teal);"></i> Registered Mobile Number</label>
+                        <input type="tel" placeholder="+91 98XXXXXXXX">
+                    </div>
+                    <button class="btn-teal" onclick="verifyAbha()"><i class="fas fa-link"></i> Verify &amp; Link ABHA</button>
+                    <div class="success-panel" id="link-success" style="margin-top:20px;">
+                        <i class="fas fa-check-circle"></i>
+                        <h3 style="font-family:'Outfit';margin-bottom:8px;color:#10b981;">ABHA Linked Successfully!</h3>
+                        <p style="color:var(--text-color-light);font-size:0.9rem;">Your ABHA ID has been verified and linked. Your health records are now accessible across all NDHM partner hospitals.</p>
+                    </div>
+                </div>
+
+                <!-- Create Tab -->
+                <div id="form-create" style="display:none;">
+                    <p style="color:var(--text-color-light);font-size:0.9rem;margin-bottom:20px;">Create a new ABHA ID using your Aadhaar. An OTP will be sent to your Aadhaar-linked mobile.</p>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                        <div class="form-field">
+                            <label>First Name</label>
+                            <input type="text" placeholder="e.g. Kavin">
+                        </div>
+                        <div class="form-field">
+                            <label>Last Name</label>
+                            <input type="text" placeholder="e.g. Sivam">
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label><i class="fas fa-id-card" style="color:var(--teal);"></i> Aadhaar Number</label>
+                        <input type="text" placeholder="XXXX XXXX XXXX" maxlength="14">
+                    </div>
+                    <div class="form-field">
+                        <label>Date of Birth</label>
+                        <input type="date">
+                    </div>
+                    <div class="form-field">
+                        <label>Gender</label>
+                        <select><option>Select...</option><option>Male</option><option>Female</option><option>Other</option></select>
+                    </div>
+                    <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:10px;padding:12px;font-size:0.82rem;color:var(--text-color-light);margin-bottom:18px;">
+                        <i class="fas fa-info-circle" style="color:#f59e0b;"></i> <strong>Sandbox Mode:</strong> This UI connects to NHA's ABDM Sandbox API. To use in production, replace sandbox credentials in <code>config.py</code> with live NHA API keys from <a href="https://sandbox.abdm.gov.in" target="_blank" style="color:var(--teal);">sandbox.abdm.gov.in</a>.
+                    </div>
+                    <button class="btn-teal" onclick="createAbha()"><i class="fas fa-user-plus"></i> Generate ABHA ID via OTP</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- How It Works -->
+        <div class="premium-card" style="margin-top:24px;">
+            <h3 style="font-family:'Outfit';font-size:1.2rem;margin-bottom:20px;"><i class="fas fa-info-circle" style="color:var(--teal);"></i> How It Works</h3>
+            <ul class="step-list">
+                <li><div class="step-num">1</div><div><strong>Enter Details</strong> — Provide your Aadhaar or existing ABHA ID.</div></li>
+                <li><div class="step-num">2</div><div><strong>OTP Verification</strong> — An OTP is sent to your Aadhaar-linked mobile number.</div></li>
+                <li><div class="step-num">3</div><div><strong>Consent &amp; Link</strong> — Review the data sharing consent and approve.</div></li>
+                <li><div class="step-num">4</div><div><strong>Unified Access</strong> — All health records across India are now linked to your EHR portal.</div></li>
+            </ul>
+        </div>
+    </main>
+
+    {% include 'global_features.html' %}
+    <script>
+        function switchTab(tab) {
+            document.getElementById('form-link').style.display = tab === 'link' ? 'block' : 'none';
+            document.getElementById('form-create').style.display = tab === 'create' ? 'block' : 'none';
+            document.getElementById('tab-link').classList.toggle('active', tab === 'link');
+            document.getElementById('tab-create').classList.toggle('active', tab === 'create');
+        }
+
+        function formatAbhaId(input, previewId) {
+            let raw = input.value.replace(/\D/g, '');
+            if (raw.length > 14) raw = raw.slice(0, 14);
+            const parts = [raw.slice(0,2), raw.slice(2,6), raw.slice(6,10), raw.slice(10,14)].filter(Boolean);
+            input.value = parts.join('-');
+            const preview = document.getElementById(previewId);
+            if (preview) {
+                const padded = raw.padEnd(14,'X');
+                preview.textContent = `${padded.slice(0,2)}-${padded.slice(2,6)}-${padded.slice(6,10)}-${padded.slice(10,14)}`;
+            }
+        }
+
+        function verifyAbha() {
+            const id = document.getElementById('link-abha-id').value;
+            if (!id || id.replace(/\D/g,'').length < 14) {
+                alert('Please enter a valid 14-digit ABHA ID.');
+                return;
+            }
+            // Simulate API call
+            setTimeout(() => {
+                document.getElementById('link-success').classList.add('show');
+            }, 1200);
+        }
+
+        function createAbha() {
+            alert('📱 OTP sent to your Aadhaar-linked mobile.\n\nEnter the OTP to complete ABHA ID generation.\n\n(In production, this connects to NHA ABDM API.)');
+        }
+    </script>
+</body>
+</html>

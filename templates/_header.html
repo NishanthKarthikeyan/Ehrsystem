@@ -1,0 +1,364 @@
+<!-- ================================================================
+     SHARED HEADER PARTIAL — included in all pages
+     Elements: logo, live status, verified badge, date/time,
+               nav with active highlighting, search bar, 
+               notification bell, user avatar (if logged in),
+               language selector with flags, mobile toggle
+     ================================================================ -->
+
+<!-- Announcement Ticker (above main header) -->
+<div class="header-ticker" id="header-ticker">
+    <div class="ticker-inner">
+        <span class="ticker-label"><i class="fas fa-bullhorn"></i> Announcement</span>
+        <div class="ticker-track">
+            <span style="font-weight: 500;">
+                <i class="fas fa-hand-holding-heart" style="color: #fbbf24;"></i> Makkalai Thedi Maruthuvam: Free healthcare at your doorstep. Call 104 to enroll.&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+                <i class="fas fa-ambulance" style="color: #f87171;"></i> Innuyir Kappom (Nammai Kaakkum 48): Free emergency care within the first 48 hours of an accident.&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+                <i class="fas fa-shield-alt" style="color: #34d399;"></i> CMCHIS: Cashless treatment up to ₹5 Lakhs for eligible families.&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+                <i class="fas fa-stethoscope" style="color: #60a5fa;"></i> Kalaignar Varumun Kappom: Mega health camps ongoing across 38 districts.
+            </span>
+        </div>
+        <div class="ticker-context-data">
+            <span class="context-item" title="Current Location" id="user-location"><i class="fas fa-map-marker-alt"></i> Locating...</span>
+            <span class="context-item aqi-good" title="Air Quality Index"><i class="fas fa-wind"></i> AQI: 65</span>
+        </div>
+        <button class="ticker-close" onclick="document.getElementById('header-ticker').style.display='none'" title="Close">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+</div>
+
+<header class="header" id="main-header">
+    <div class="header-container">
+
+        <!-- LOGO + STATUS + BADGE -->
+        <a href="{{ url_for('home') }}" class="logo-container" title="EHR Management System - Home">
+            <img src="{{ url_for('static', filename='img/tn_logo.svg') }}"
+                 alt="Tamil Nadu Government Logo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="logo-fallback-icon" style="display:none; width:42px; height:42px; background:linear-gradient(135deg,#2563eb,#1e3a5f); border-radius:10px; align-items:center; justify-content:center;">
+                <i class="fas fa-hospital" style="color:white; font-size:1.3rem;"></i>
+            </div>
+            <div class="logo-text">
+                <div style="display:flex; align-items:center; gap:7px;">
+                    <span class="header-title">EHR Management</span>
+                    <!-- Live status dot -->
+                    <span class="live-dot" title="System Online">
+                        <span class="live-dot-ring"></span>
+                    </span>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <span class="header-subtitle">Govt. of Tamil Nadu</span>
+                    <!-- Verified badge -->
+                    <span class="verified-badge" title="Official Government Portal">
+                        <i class="fas fa-check"></i> Official
+                    </span>
+                </div>
+            </div>
+        </a>
+
+
+        <!-- RIGHT SIDE -->
+        <div class="header-right">
+
+            <!-- Navigation -->
+            <nav class="header-nav">
+                <a href="{{ url_for('home') }}" {%- if active_view == 'home' %} class="active"{% endif -%}>Home</a>
+                <a href="{{ url_for('about') }}" {%- if active_view == 'about' %} class="active"{% endif -%}>About</a>
+                <a href="{{ url_for('services') }}" {%- if active_view == 'services' %} class="active"{% endif -%}>Services</a>
+                <a href="{{ url_for('schemes_page') }}" {%- if active_view == 'schemes' %} class="active"{% endif -%}>Schemes</a>
+                <a href="{{ url_for('support_page') }}" {%- if active_view == 'support' %} class="active"{% endif -%}>Support</a>
+                <a href="{{ url_for('emergency_page') }}" {%- if active_view == 'emergency' %} class="active"{% endif -%} id="emergency-nav-link">
+                    <i class="fas fa-phone-alt" style="vertical-align:middle;"></i> Emergency
+                </a>
+            </nav>
+
+            <!-- Actions group -->
+            <div class="header-actions">
+                
+                <!-- Quick Search -->
+                <button class="header-icon-btn" id="search-toggle-btn" title="Quick Search" aria-label="Search">
+                    <i class="fas fa-search"></i>
+                </button>
+
+                <!-- Quick Actions Dropdown (Lightning) -->
+                <div class="dropdown-wrapper">
+                    <button class="header-icon-btn" id="quick-action-btn" title="Quick Actions">
+                        <i class="fas fa-bolt" style="color: #fbbf24;"></i>
+                    </button>
+                    <div class="header-dropdown-menu" id="quick-action-menu">
+                        <div class="dropdown-header">Quick Links</div>
+                        <a href="{{ url_for('patient_appointment_book') if session.get('user_role') == 'patient' else url_for('patient_login') }}"><i class="fas fa-calendar-plus"></i> Book Appointment</a>
+                        <a href="{{ url_for('patient_record_view') if session.get('user_role') == 'patient' else url_for('patient_login') }}"><i class="fas fa-file-medical"></i> View Lab Reports</a>
+                        <a href="{{ url_for('schemes_page') }}"><i class="fas fa-hand-holding-heart"></i> Health Schemes</a>
+                    </div>
+                </div>
+
+                <!-- Accessibility Menu (A11y) -->
+                <div class="dropdown-wrapper">
+                    <button class="header-icon-btn" id="a11y-btn" title="Accessibility Options">
+                        <i class="fas fa-universal-access"></i>
+                    </button>
+                    <div class="header-dropdown-menu a11y-menu" id="a11y-menu">
+                        <div class="dropdown-header">Accessibility</div>
+                        <div class="a11y-controls">
+                            <span>Text Size</span>
+                            <div class="font-size-btns">
+                                <button onclick="changeFontSize(-1)" title="Decrease Font">A-</button>
+                                <button onclick="changeFontSize(0)" title="Reset Font">A</button>
+                                <button onclick="changeFontSize(1)" title="Increase Font">A+</button>
+                            </div>
+                        </div>
+                        <label class="a11y-toggle">
+                            <span>High Contrast</span>
+                            <input type="checkbox" id="high-contrast-toggle" onchange="toggleHighContrast()">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Dark Mode Toggle -->
+                <button class="header-icon-btn" id="theme-toggle-btn" title="Toggle Dark Mode" onclick="toggleDarkMode()">
+                    <i class="fas fa-moon"></i>
+                </button>
+
+                <!-- Live Date/Time -->
+                <div class="header-datetime" id="header-clock">
+                    <span id="hdr-time"></span>
+                    <span id="hdr-date"></span>
+                </div>
+
+                <!-- Notification Bell -->
+                <div class="notif-wrapper">
+                    <button class="header-icon-btn" id="notif-btn" title="Notifications" aria-label="Notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="notif-badge" id="notif-badge">3</span>
+                    </button>
+                    <div class="notif-dropdown" id="notif-dropdown">
+                        <div class="notif-header">
+                            <span>Notifications</span>
+                            <button onclick="clearNotifications()" style="background:none;border:none;color:var(--secondary-color);cursor:pointer;font-size:0.8rem;">Clear all</button>
+                        </div>
+                        <div class="notif-list" id="notif-list">
+                            <div class="notif-item unread">
+                                <div class="notif-icon" style="background:rgba(16,185,129,0.1); color:#10b981;"><i class="fas fa-calendar-check"></i></div>
+                                <div class="notif-text">
+                                    <strong>Appointment Confirmed</strong>
+                                    <span>Dr. Ramesh – Tomorrow 10:30 AM</span>
+                                    <time>2 mins ago</time>
+                                </div>
+                            </div>
+                            <div class="notif-item unread">
+                                <div class="notif-icon" style="background:rgba(245,158,11,0.1); color:#f59e0b;"><i class="fas fa-flask"></i></div>
+                                <div class="notif-text">
+                                    <strong>Lab Report Ready</strong>
+                                    <span>Blood test results are available</span>
+                                    <time>1 hour ago</time>
+                                </div>
+                            </div>
+                            <div class="notif-item">
+                                <div class="notif-icon" style="background:rgba(37,99,235,0.1); color:#2563eb;"><i class="fas fa-pills"></i></div>
+                                <div class="notif-text">
+                                    <strong>Prescription Renewed</strong>
+                                    <span>Metformin 500mg — 30 days supply</span>
+                                    <time>Yesterday</time>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Language selector with flag -->
+                <div class="lang-wrapper">
+                    <select class="language-selector" id="lang-select" onchange="window.location.href='/set_language/' + this.value">
+                        <option value="en" data-flag="🇬🇧" {% if session.get('lang', 'en') == 'en' %}selected{% endif %}>🇬🇧 English</option>
+                        <option value="ta" data-flag="🇮🇳" {% if session.get('lang') == 'ta' %}selected{% endif %}>🇮🇳 தமிழ்</option>
+                    </select>
+                </div>
+
+                <!-- User avatar / Login button -->
+                {% if session.get('user_id') %}
+                    <!-- Logged-in: show avatar with initials -->
+                    <div class="user-avatar-wrapper">
+                        <button class="user-avatar" id="avatar-btn" title="My Account" aria-label="My Account">
+                            <span id="avatar-initials">
+                                {{ session.get('user_role', 'U')[0].upper() }}
+                            </span>
+                        </button>
+                        <div class="avatar-dropdown" id="avatar-dropdown">
+                            <div class="avatar-header">
+                                <div class="avatar-large">{{ session.get('user_role', 'U')[0].upper() }}</div>
+                                <div>
+                                    <strong style="color:#0f172a;">
+                                        {% if session.get('user_role') == 'doctor' %}Dr. {{ session.get('doctor_name', 'Doctor') }}
+                                        {% elif session.get('user_role') == 'admin' %}Administrator
+                                        {% else %}Patient{% endif %}
+                                    </strong>
+                                    <span style="display:block; font-size:0.8rem; color:#64748b; text-transform:capitalize;">{{ session.get('user_role', '') }} Account</span>
+                                </div>
+                            </div>
+                            <hr style="border:none; border-top:1px solid #e2e8f0; margin:8px 0;">
+                            {% if session.get('user_role') == 'patient' %}
+                                <a href="{{ url_for('patient_dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                                <a href="{{ url_for('patient_manage_profile') }}"><i class="fas fa-user-edit"></i> My Profile</a>
+                                <a href="{{ url_for('patient_record_view') }}"><i class="fas fa-file-medical"></i> My Records</a>
+                                <a href="{{ url_for('patient_ai_insights') }}"><i class="fas fa-brain" style="color: #8b5cf6;"></i> AI Insights</a>
+                            {% elif session.get('user_role') == 'doctor' %}
+                                <a href="{{ url_for('doctor_dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                            {% elif session.get('user_role') == 'admin' %}
+                                <a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-user-shield"></i> Admin Dashboard</a>
+                            {% endif %}
+                            <hr style="border:none; border-top:1px solid #e2e8f0; margin:8px 0;">
+                            <a href="{{ url_for('logout') }}" style="color:#ef4444;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                    </div>
+                {% else %}
+                    <!-- Not logged in: show Login dropdown -->
+                    <div class="login-dropdown">
+                        <button class="login-btn">
+                            Login <i class="fas fa-caret-down"></i>
+                        </button>
+                        <div class="dropdown-content">
+                            <a href="{{ url_for('patient_login') }}"><i class="fas fa-user" style="margin-right:8px;color:var(--secondary-color)"></i>Patient Login</a>
+                            <a href="{{ url_for('doctor_login') }}"><i class="fas fa-user-md" style="margin-right:8px;color:var(--success-color)"></i>Doctor Login</a>
+                            <hr style="border:none; border-top:1px solid #e2e8f0; margin:4px 0;">
+                            <a href="{{ url_for('admin_login') }}"><i class="fas fa-user-shield" style="margin-right:8px;color:var(--danger-color)"></i>Admin Login</a>
+                        </div>
+                    </div>
+                {% endif %}
+
+            </div><!-- /.header-actions -->
+        </div><!-- /.header-right -->
+
+        <!-- Mobile menu toggle -->
+        <button class="mobile-menu-toggle" aria-label="Open Menu" id="mobile-toggle">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div><!-- /.header-container -->
+
+    <!-- Inline Search Bar (slides down) -->
+    <div class="header-search-bar" id="header-search-bar">
+        <div class="search-inner">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="header-search-input" placeholder="Search records, doctors, services…" autocomplete="off" />
+            <button class="search-close-btn" onclick="closeSearch()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="search-suggestions" id="search-suggestions">
+            <span class="suggestion-label">Quick links</span>
+            <a href="{{ url_for('patient_login') }}"><i class="fas fa-user"></i> Patient Login</a>
+            <a href="{{ url_for('patient_register') }}"><i class="fas fa-user-plus"></i> Register</a>
+            <a href="{{ url_for('emergency_page') }}"><i class="fas fa-phone-alt"></i> Emergency Numbers</a>
+            <a href="{{ url_for('schemes_page') }}"><i class="fas fa-hand-holding-heart"></i> Health Schemes</a>
+        </div>
+    </div>
+</header>
+
+<script>
+// Real-time Notification Polling
+let unreadNotifCount = 0;
+
+async function fetchNotifications() {
+    {% if session.get('user_role') == 'patient' %}
+    try {
+        const res = await fetch('/api/notifications');
+        const data = await res.json();
+        if (data.success) {
+            updateNotificationUI(data.notifications);
+        }
+    } catch (e) {
+        console.error("Error fetching notifications:", e);
+    }
+    {% endif %}
+}
+
+function updateNotificationUI(notifications) {
+    const list = document.getElementById('notif-list');
+    const badge = document.getElementById('notif-badge');
+    if (!list || !badge) return;
+    
+    let html = '';
+    let unread = 0;
+    
+    notifications.forEach(n => {
+        if (!n.read) unread++;
+        const icon = n.type === 'prescription' ? 'fa-prescription-bottle-alt' : 'fa-bell';
+        const color = n.type === 'prescription' ? '#10b981' : '#3b82f6';
+        html += `
+            <div class="notif-item ${n.read ? '' : 'unread'}">
+                <div class="notif-icon" style="background:${color}1a; color:${color};"><i class="fas ${icon}"></i></div>
+                <div class="notif-text">
+                    <strong>${n.title || 'Notification'}</strong>
+                    <span>${n.message || ''}</span>
+                    <time>${n.time_str || 'Recently'}</time>
+                </div>
+            </div>
+        `;
+    });
+    
+    if (notifications.length === 0) {
+        html = '<div style="padding:15px; text-align:center; color:var(--text-color-light); font-size:0.9rem;">No new notifications</div>';
+    }
+    
+    list.innerHTML = html;
+    badge.textContent = unread;
+    badge.style.display = unread > 0 ? 'flex' : 'none';
+    
+    // Play sound / toast if unread count increased
+    if (unread > unreadNotifCount) {
+        if (typeof showToast === 'function') {
+            showToast('You have new notifications!', 'info');
+        }
+        if (Notification.permission === 'granted') {
+            new Notification('EHR System', { body: 'You have new notifications!', icon: '/static/img/tn_logo.svg' });
+        }
+    }
+    unreadNotifCount = unread;
+}
+
+async function clearNotifications() {
+    try {
+        const res = await fetch('/api/notifications/clear', { method: 'POST' });
+        if (res.ok) fetchNotifications();
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+// Start polling every 10 seconds if user is logged in
+{% if session.get('user_role') == 'patient' %}
+document.addEventListener('DOMContentLoaded', () => {
+    fetchNotifications();
+    setInterval(fetchNotifications, 10000);
+});
+{% endif %}
+
+// Mobile Menu Toggle
+document.addEventListener('DOMContentLoaded', () => {
+    const mobileBtn = document.getElementById('mobile-toggle');
+    const headerRight = document.querySelector('.header-right');
+    if (mobileBtn && headerRight) {
+        mobileBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            headerRight.classList.toggle('is-open');
+            const icon = mobileBtn.querySelector('i');
+            if (headerRight.classList.contains('is-open')) {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            } else {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+        });
+        
+        // Close when clicking outside
+        document.addEventListener('click', (e) => {
+            if (headerRight.classList.contains('is-open') && !headerRight.contains(e.target) && e.target !== mobileBtn) {
+                headerRight.classList.remove('is-open');
+                const icon = mobileBtn.querySelector('i');
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+        });
+    }
+});
+</script>
